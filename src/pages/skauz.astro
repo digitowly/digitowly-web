@@ -1,7 +1,13 @@
 ---
+import { skauzApp } from "../seo";
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
-import Topo from "../components/Skauz/Topo.astro";
+import DeepForest from "../components/Forest/DeepForest.astro";
+import Surface from "../components/Forest/Surface.astro";
+import Botanical from "../components/Forest/Botanical.astro";
+import Fireflies from "../components/Forest/Fireflies.astro";
+import PixelEdge from "../components/Forest/PixelEdge.astro";
+import PixelTreeline from "../components/Forest/PixelTreeline.astro";
 import owl from "../assets/skauz/owl.png";
 
 /** Set to "" to hide the link. */
@@ -49,18 +55,16 @@ const steps = [
   title="Skauz — discover the wildlife around you"
   description="Skauz is a work-in-progress web app for discovering wildlife near you, looking up species and logging your own sightings, privately by default."
   tone="forest"
+  image="/og/skauz.jpg"
+  imageAlt="The Skauz owl in a dark forest"
+  schema={[skauzApp]}
 >
-  <!-- Hero -->
-  <section class="relative overflow-hidden bg-forest text-cream">
-    <Topo class="pointer-events-none absolute -right-[35%] -bottom-[12%] w-[140%] text-canopy sm:-right-[20%] sm:w-[90%] lg:top-1/2 lg:-right-[8%] lg:bottom-auto lg:w-[62%] lg:-translate-y-1/2" />
-    <div class="gutter relative grid min-h-svh items-end gap-12 pt-32 pb-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
-      <div>
-        <p class="rise inline-flex items-center gap-3 rounded-full border border-amber/40 px-4 py-2 text-sm font-medium text-amber">
-          <span class="relative flex size-2">
-            <span class="absolute inline-flex size-full animate-ping rounded-full bg-amber/70 motion-reduce:animate-none"></span>
-            <span class="relative inline-flex size-2 rounded-full bg-amber"></span>
-          </span>
-          Work in progress · our main project
+  <DeepForest class="text-cream [--bot-scale:0.6] sm:[--bot-scale:0.8] lg:[--bot-scale:1]">
+    <!-- Hero -->
+    <section class="gutter relative grid min-h-svh items-end gap-12 pt-32 pb-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+      <div class="relative z-[1]">
+        <p class="pixel rise text-pixel text-sage">
+          Main project · in progress
         </p>
         <h1 class="display rise mt-8 text-giant" style="animation-delay: 120ms">
           Skauz
@@ -72,7 +76,7 @@ const steps = [
           for everyone who stops to look.
         </p>
         <p
-          class="rise mt-8 max-w-lg text-lg leading-relaxed text-cream/80"
+          class="rise mt-8 max-w-lg text-lg leading-relaxed text-cream/75"
           style="animation-delay: 360ms"
         >
           A map of the wildlife around you. See what’s been spotted nearby, look
@@ -98,110 +102,147 @@ const steps = [
                 →
               </span>
             </a>
-            <p class="text-sm text-cream/60">
+            <p class="text-sm text-cream/55">
               Expect paint that’s still drying.
             </p>
           </div>
         )}
       </div>
-      <div class="rise flex justify-center" style="animation-delay: 300ms">
+      <div
+        class="rise relative flex justify-center"
+        style="animation-delay: 300ms"
+      >
+        <Botanical
+          kind="broad"
+          seed={5}
+          size={760}
+          angle={-148}
+          dissolve={0.6}
+          class="absolute top-[92%] left-[calc(100%+1.5rem)] sm:left-[calc(100%+3rem)]"
+        />
+        <Botanical
+          kind="frond"
+          seed={4}
+          size={520}
+          angle={-118}
+          dissolve={0.6}
+          class="absolute top-[80%] left-[30%]"
+        />
         <Image
           src={owl}
           alt="The Skauz owl: a forest-green owl with amber eyes in front of pine trees"
           widths={[240, 400, 640]}
           sizes="(min-width: 1024px) 26rem, 60vw"
           loading="eager"
-          class="w-56 drop-shadow-[0_30px_40px_rgb(0_0_0/0.35)] sm:w-72 lg:w-[26rem]"
+          class="relative w-56 drop-shadow-[0_30px_40px_rgb(0_0_0/0.35)] sm:w-72 lg:w-[26rem]"
         />
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Honest status -->
-  <section class="gutter bg-bark py-16 text-forest sm:py-20">
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
-      <h2 class="display text-big text-balance">
-        Early days.{" "}
-        <span class="serif-accent tracking-normal">Rough edges included.</span>
-      </h2>
-      <p class="max-w-md text-lg leading-relaxed">
-        Skauz is in active development. Some features are missing, some will
-        change, and the occasional bug may appear. The software kind, mostly.
-      </p>
-    </div>
-  </section>
-
-  <!-- Features -->
-  <section class="gutter bg-cream py-24 text-forest sm:py-36">
-    <p class="mb-10 text-sm font-medium tracking-[0.2em] uppercase opacity-70">
-      What it does (so far)
-    </p>
-    <h2 class="display max-w-5xl text-huge">
-      Go outside.{" "}
-      <span class="serif-accent tracking-normal text-canopy">Look closer.</span>
-    </h2>
-    <ul class="mt-20 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-      {features.map(({ title, body }) => (
-        <li class="border-t border-forest/20 pt-6">
-          <h3 class="display text-3xl sm:text-4xl">{title}</h3>
-          <p class="mt-4 max-w-sm leading-relaxed text-forest/75">{body}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <!-- Privacy flow -->
-  <section class="gutter bg-forest py-24 text-cream sm:py-36">
-    <div class="grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
-      <div>
-        <p class="text-sm font-medium tracking-[0.2em] text-amber uppercase">
-          Privacy
-        </p>
-        <h2 class="display mt-8 text-huge">
-          Private{" "}
-          <span class="serif-accent tracking-normal text-amber">
-            until you say so.
-          </span>
-        </h2>
-        <p class="mt-8 max-w-md text-lg leading-relaxed text-cream/75">
-          A rare owl’s nest doesn’t need an audience. That’s why nothing you log
-          is public by default, and verification never changes that. Sharing is
-          always your call.
+    <!-- Honest status -->
+    <Surface class="deep-slab px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
+        <div>
+          <p class="pixel text-pixel text-sage">Status</p>
+          <h2 class="display mt-4 text-big text-balance">
+            Early days.{" "}
+            <span class="serif-accent tracking-normal text-cream/70">
+              Rough edges included.
+            </span>
+          </h2>
+        </div>
+        <p class="max-w-md text-lg leading-relaxed text-cream/70">
+          Skauz is in active development. Some features are missing, some will
+          change, and the occasional bug may appear. The software kind, mostly.
         </p>
       </div>
-      <ol class="self-end">
-        {steps.map(({ label, note }, i) => (
-          <li class="grid grid-cols-[3rem_1fr] items-baseline gap-4 border-t border-cream/15 py-6 sm:grid-cols-[4rem_1fr]">
-            <span class="serif-accent text-2xl text-amber">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
-              <span class="display text-3xl sm:text-4xl">{label}</span>
-              <span class="text-cream/70 sm:text-right">{note}</span>
-            </div>
+    </Surface>
+
+    <!-- Features -->
+    <Surface class="deep-slab p-6 sm:p-10 lg:p-14">
+      <p class="pixel text-pixel text-sage">What it does (so far)</p>
+      <h2 class="display mt-8 max-w-5xl text-huge">
+        Go outside.{" "}
+        <span class="serif-accent tracking-normal text-sage">Look closer.</span>
+      </h2>
+      <ul class="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map(({ title, body }) => (
+          <li class="border-t border-cream/15 pt-6">
+            <h3 class="display text-3xl sm:text-4xl">{title}</h3>
+            <p class="mt-4 max-w-sm leading-relaxed text-cream/65">{body}</p>
           </li>
         ))}
-      </ol>
-    </div>
-  </section>
+      </ul>
+    </Surface>
 
-  <!-- Closing -->
-  <section class="gutter bg-sand py-24 sm:py-32">
-    <div class="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-      <h2 class="display text-huge text-balance">
-        Want to <span class="serif-accent tracking-normal">tag along?</span>
-      </h2>
-      <p class="max-w-sm text-lg leading-relaxed text-ink/75">
-        Ideas, feedback, or a strong opinion about owls? We’d love to hear it.
-        Write to{" "}
-        <a
-          href="mailto:info@digitowly.com"
-          class="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
-        >
-          info@digitowly.com
-        </a>
-        .
-      </p>
+    <!-- Privacy flow: straight on the forest floor -->
+    <section class="gutter relative py-16 sm:py-28">
+      <div class="grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+        <div>
+          <p class="pixel text-pixel text-sage">Privacy</p>
+          <h2 class="display mt-8 text-huge">
+            Private{" "}
+            <span class="serif-accent tracking-normal text-sage">
+              until you say so.
+            </span>
+          </h2>
+          <p class="mt-8 max-w-md text-lg leading-relaxed text-cream/70">
+            A rare owl’s nest doesn’t need an audience. That’s why nothing you
+            log is public by default, and verification never changes that.
+            Sharing is always your call.
+          </p>
+        </div>
+        <ol class="self-end">
+          {steps.map(({ label, note }, i) => (
+            <li class="grid grid-cols-[3rem_1fr] items-baseline gap-4 border-t border-cream/15 py-6 sm:grid-cols-[4rem_1fr]">
+              <span class="pixel text-pixel text-sage">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+                <span class="display text-3xl sm:text-4xl">{label}</span>
+                <span class="text-cream/65 sm:text-right">{note}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- Closing -->
+    <Surface class="bg-moss px-6 pt-14 pb-16 sm:px-10 sm:pt-20 sm:pb-24 lg:px-14">
+      <div
+        slot="decor"
+        class="absolute inset-x-3 bottom-[calc(100%-1px)] sm:inset-x-4"
+      >
+        <PixelTreeline class="h-16 text-moss sm:h-24" />
+      </div>
+      <Fireflies count={5} seed={12} />
+      <div class="relative flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+        <h2 class="display text-huge text-balance">
+          Want to{" "}
+          <span class="serif-accent tracking-normal text-sage">tag along?</span>
+        </h2>
+        <p class="max-w-sm text-lg leading-relaxed text-paper/75">
+          Ideas, feedback, or a strong opinion about owls? We’d love to hear it.
+          Write to{" "}
+          <a
+            href="mailto:info@digitowly.com"
+            class="font-medium text-paper underline decoration-sage/50 underline-offset-4 transition-colors hover:decoration-amber"
+          >
+            info@digitowly.com
+          </a>
+          .
+        </p>
+      </div>
+    </Surface>
+
+    <div class="relative z-[2]">
+      <PixelEdge
+        variant="hills"
+        bg="transparent"
+        fg="#161a1d"
+        class="h-16 sm:h-24"
+      />
     </div>
-  </section>
+  </DeepForest>
 </Layout>

@@ -1,0 +1,84 @@
+---
+/**
+ * Pairs of amber eyes in the dark that fade in, blink and fade out on long,
+ * staggered loops. They sit in the backdrop, so only the ones that land in
+ * the gaps between surfaces are ever seen. Purely decorative.
+ */
+interface Props {
+  count?: number;
+  seed?: number;
+}
+
+const { count = 9, seed = 5 } = Astro.props;
+
+let s = seed * 9301 + 49297;
+const rnd = () => {
+  s = (s * 9301 + 49297) % 233280;
+  return s / 233280;
+};
+
+const pairs = Array.from({ length: count }, () => ({
+  left: `${(3 + rnd() * 94).toFixed(1)}%`,
+  top: `${(4 + rnd() * 92).toFixed(1)}%`,
+  dur: `${(16 + rnd() * 14).toFixed(1)}s`,
+  delay: `${(-rnd() * 30).toFixed(1)}s`,
+  wide: rnd() < 0.4,
+}));
+---
+
+<div aria-hidden="true" class="pointer-events-none absolute inset-0">
+  {pairs.map((p) => (
+    <span
+      class:list={["eyes", p.wide && "eyes-wide"]}
+      style={`left:${p.left};top:${p.top};animation-duration:${p.dur};animation-delay:${p.delay}`}
+    />
+  ))}
+</div>
+
+<style>
+  /* Two square pupils: the element is one eye, its shadow the other. */
+  .eyes {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--color-amber);
+    box-shadow: 9px 0 0 var(--color-amber);
+    opacity: 0;
+    animation: eyes 20s steps(1) infinite;
+  }
+  .eyes-wide {
+    box-shadow: 12px 0 0 var(--color-amber);
+  }
+  @keyframes eyes {
+    0%,
+    70% {
+      opacity: 0;
+      transform: scaleY(1);
+    }
+    72% {
+      opacity: 0.35;
+    }
+    74%,
+    80%,
+    86% {
+      opacity: 0.6;
+      transform: scaleY(1);
+    }
+    82% {
+      transform: scaleY(0.2);
+    }
+    90% {
+      opacity: 0.35;
+    }
+    92%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eyes {
+      animation: none;
+      opacity: 0.3;
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+/**
+ * A content slab in the deep forest: a surface with stepped pixel corners.
+ * Anything in the `decor` slot is positioned against the slab but drawn
+ * behind it, so plants can tuck under its edges (or show blurred through a
+ * glass slab) without ever covering the content.
+ */
+interface Props {
+  id?: string;
+  /** Classes for the surface itself: background, text colour, padding. */
+  class?: string;
+}
+
+const { id, class: className } = Astro.props;
+---
+
+<section
+  id={id}
+  class="scroll-mt-24 px-3 py-10 sm:px-6 sm:py-20 lg:px-10 lg:py-24"
+>
+  <div class="relative">
+    <slot name="decor" />
+    <div class:list={["pixel-frame relative z-[1] overflow-clip", className]}>
+      <slot />
+    </div>
+  </div>
+</section>

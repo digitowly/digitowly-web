@@ -1,0 +1,55 @@
+---
+import Layout from "../layouts/Layout.astro";
+import DeepForest from "../components/Forest/DeepForest.astro";
+import Botanical from "../components/Forest/Botanical.astro";
+import PixelEdge from "../components/Forest/PixelEdge.astro";
+---
+
+<Layout
+  title="Lost in the woods — digitowly"
+  description="This page doesn't exist. Head back to the digitowly homepage."
+  tone="forest"
+  noindex
+>
+  <DeepForest class="text-cream [--bot-scale:0.6] sm:[--bot-scale:0.8] lg:[--bot-scale:1]">
+    <section class="gutter relative flex min-h-[80svh] flex-col justify-center pt-36 pb-20">
+      <Botanical
+        kind="frond"
+        seed={9}
+        size={620}
+        angle={-160}
+        dissolve={0.55}
+        class="absolute top-[70%] left-[calc(100%+2rem)] hidden sm:block"
+      />
+      <p class="pixel relative text-pixel text-sage">Error 404</p>
+      <h1 class="display relative mt-6 max-w-4xl text-huge text-balance">
+        Lost in{" "}
+        <span class="serif-accent tracking-normal text-amber">the woods.</span>
+      </h1>
+      <p class="relative mt-8 max-w-md text-lg leading-relaxed text-cream/70">
+        This path doesn’t lead anywhere. Even the owls aren’t sure how you got
+        here.
+      </p>
+      <a
+        href="/"
+        class="group relative mt-10 inline-flex w-fit items-center gap-3 rounded-full bg-amber px-7 py-4 font-medium text-forest transition-colors duration-500 hover:bg-cream"
+      >
+        Back to the clearing
+        <span
+          aria-hidden="true"
+          class="transition-transform duration-500 ease-calm group-hover:translate-x-1"
+        >
+          →
+        </span>
+      </a>
+    </section>
+    <div class="relative z-[2]">
+      <PixelEdge
+        variant="hills"
+        bg="transparent"
+        fg="#161a1d"
+        class="h-16 sm:h-24"
+      />
+    </div>
+  </DeepForest>
+</Layout>

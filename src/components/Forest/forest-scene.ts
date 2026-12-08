@@ -4,6 +4,8 @@
  * looks the same on every visit; only the drifting motes move.
  */
 
+import { palette, leafRamp } from "./palette";
+
 type RGB = readonly [number, number, number];
 
 const hex = (h: string): RGB => [
@@ -30,10 +32,9 @@ const P = {
     "#2f5e3a",
     "#477c47",
   ),
-  rust: ramp("#3d1a14", "#6b2a1c", "#9c3f24", "#c95a2e", "#e8843a", "#f5b25a"),
-  teal: ramp("#08292a", "#0f4143", "#17605d", "#22827a", "#3aa595"),
-  amber: hex("#ffa800"),
-  cream: hex("#f2dca0"),
+  leaf: ramp(...leafRamp),
+  amber: hex(palette.amber),
+  cream: hex(palette.cream),
   glow: hex("#fff6cf"),
 };
 
@@ -459,7 +460,7 @@ export function paint(W: number, H: number): ImageData {
       );
     }
     if (hash(x, 2, 41) > 0.965) {
-      const c = [P.amber, P.cream, P.rust[4]][Math.floor(hash(x, 3, 41) * 3)];
+      const c = [P.amber, P.cream][Math.floor(hash(x, 3, 41) * 2)];
       set(x, g - 1 - Math.floor(hash(x, 4, 41) * 2), c);
     }
   }
@@ -468,7 +469,7 @@ export function paint(W: number, H: number): ImageData {
   const mushroom = (x: number) => {
     x = Math.round(x);
     const y = groundY(x);
-    const cap = [P.rust[3], P.rust[4], P.cream];
+    const cap = [P.amber, P.amber, P.cream];
     set(x, y - 1, P.cream);
     set(x, y - 2, P.cream);
     for (let k = -1; k <= 1; k++) set(x + k, y - 3, cap[0]);
@@ -518,15 +519,44 @@ export function paint(W: number, H: number): ImageData {
     const ax = W + 1;
     const ay = H * 0.8;
     const leaves: [number, RGB[]][] = [
-      [Math.PI + 0.9, P.teal],
-      [Math.PI - 0.35, P.teal],
-      [Math.PI + 0.45, P.rust],
-      [Math.PI + 1.25, P.rust],
-      [Math.PI + 0.05, P.rust],
+      [Math.PI + 0.9, P.leaf],
+      [Math.PI - 0.35, P.leaf],
+      [Math.PI + 0.45, P.leaf],
+      [Math.PI + 1.25, P.leaf],
+      [Math.PI + 0.05, P.leaf],
     ];
     for (const [ang, r] of leaves) {
       const len = U * (0.22 + rnd() * 0.12) * scale;
       leaf(ax, ay + (rnd() - 0.5) * U * 0.05, ang, len, len * 0.3, r);
+    }
+  }
+
+  // ── Dither seam ───────────────────────────────────────────────────────
+  // The bottom of the scene sinks into the page's forest colour through an
+  // ordered dither instead of a smooth CSS gradient: everything dims toward
+  // it, and more and more pixels flip to it, until the last rows are solid.
+  {
+    const base = hex(palette.forest);
+    const y0 = Math.floor(H * 0.32);
+    for (let y = y0; y < H; y++) {
+      const t = Math.min(1, (y - y0) / ((H - y0) * 0.92));
+      // Dim first, then let the dither take over lower down. The dither's
+      // top edge wanders like a fog line instead of starting on one row.
+      const dim = Math.min(1, t * 1.15) ** 1.2 * 0.8;
+      for (let x = 0; x < W; x++) {
+        const edge = (noise1(x, 9, 91) - 0.5) * 0.22;
+        const flip = Math.max(0, (t - 0.45 + edge) / 0.55) ** 1.4;
+        const i = (y * W + x) * 4;
+        if (bay(x, y) < flip) {
+          d[i] = base[0];
+          d[i + 1] = base[1];
+          d[i + 2] = base[2];
+        } else {
+          d[i] += (base[0] - d[i]) * dim;
+          d[i + 1] += (base[1] - d[i + 1]) * dim;
+          d[i + 2] += (base[2] - d[i + 2]) * dim;
+        }
+      }
     }
   }
 

@@ -1,16 +1,21 @@
 ---
 interface Props {
   title: string;
+  /** "dark" for cream text on the forest slabs, "light" for ink on paper. */
+  tone?: "light" | "dark";
 }
 
-const { title } = Astro.props;
+const { title, tone = "light" } = Astro.props;
 ---
 
-<section class="grid gap-4 border-t border-ink/15 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
+<section
+  data-tone={tone}
+  class="group/policy grid gap-4 border-t border-ink/15 py-10 data-[tone=dark]:border-cream/15 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16"
+>
   <header class="lg:sticky lg:top-28 lg:self-start">
     <h3 class="display text-3xl text-balance sm:text-4xl">{title}</h3>
   </header>
-  <div class="max-w-2xl space-y-4 text-[1.0625rem] leading-relaxed text-ink/80 [&_a]:break-words [&_a]:text-ink [&_a]:underline [&_a]:decoration-ink/30 [&_a]:underline-offset-4 hover:[&_a]:decoration-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+  <div class="max-w-2xl space-y-4 text-[1.0625rem] leading-relaxed text-ink/80 group-data-[tone=dark]/policy:text-cream/75 [&_a]:break-words [&_a]:text-ink [&_a]:underline [&_a]:decoration-ink/30 [&_a]:underline-offset-4 group-data-[tone=dark]/policy:[&_a]:text-cream group-data-[tone=dark]/policy:[&_a]:decoration-cream/30 hover:[&_a]:decoration-ink group-data-[tone=dark]/policy:hover:[&_a]:decoration-amber [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink group-data-[tone=dark]/policy:[&_strong]:text-cream [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
     <slot />
   </div>
 </section>

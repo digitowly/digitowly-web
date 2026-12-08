@@ -1,0 +1,87 @@
+---
+/**
+ * A flat vector plant whose tip breaks up into pixels. See botanicals.ts.
+ * It renders at its design size (one viewBox unit = one px) times
+ * `--bot-scale`, so pixel cells stay the same size as the backdrop's.
+ *
+ * The element is shifted so the plant's base sits at its top-left corner:
+ * position it with `left-*` / `top-*` to say where the stem starts.
+ */
+import { makeBotanical, type Placement } from "./botanicals";
+import { palette } from "./palette";
+
+interface Props extends Placement {
+  /** Leaf colours; defaults to the single plant ink from the palette. */
+  colors?: { a: string; b?: string; rib?: string };
+  class?: string;
+}
+
+const {
+  colors = { a: palette.leaf, rib: palette.leafRib },
+  class: className,
+  ...placement
+} = Astro.props;
+const plant = makeBotanical(placement);
+const fill = {
+  a: colors.a,
+  b: colors.b ?? colors.a,
+  rib: colors.rib ?? colors.a,
+};
+const id = `bot-${placement.kind}-${placement.seed ?? 1}-${Math.round(
+  (placement.angle ?? 0) * 10,
+)}-${placement.size ?? 600}`;
+const [vx, vy, vw, vh] = plant.viewBox;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={plant.viewBox.join(" ")}
+  aria-hidden="true"
+  class:list={["pointer-events-none", className]}
+  style={`width: calc(${vw}px * var(--bot-scale, 1)); max-width: none; translate: calc(${vx}px * var(--bot-scale, 1)) calc(${vy}px * var(--bot-scale, 1))`}
+>
+  <defs>
+    <clipPath id={`${id}-clip`}>
+      <polygon points={plant.clip} />
+    </clipPath>
+    {plant.slits.length > 0 && (
+      <mask
+        id={`${id}-mask`}
+        maskUnits="userSpaceOnUse"
+        x={vx}
+        y={vy}
+        width={vw}
+        height={vh}
+      >
+        <rect x={vx} y={vy} width={vw} height={vh} fill="#fff" />
+        {plant.slits.map((s) => (
+          <path
+            d={s.d}
+            stroke="#000"
+            stroke-width={s.w}
+            stroke-linecap="round"
+          />
+        ))}
+      </mask>
+    )}
+  </defs>
+  <g
+    clip-path={`url(#${id}-clip)`}
+    mask={plant.slits.length > 0 ? `url(#${id}-mask)` : undefined}
+  >
+    {plant.paths.map((p) => (
+      <path d={p.d} fill={fill[p.fill]} />
+    ))}
+  </g>
+  <g shape-rendering="crispEdges">
+    {plant.pixels.map((r) => (
+      <rect
+        x={r.x}
+        y={r.y}
+        width={r.w}
+        height={plant.cell}
+        fill={fill[r.fill]}
+      />
+    ))}
+  </g>
+</svg>

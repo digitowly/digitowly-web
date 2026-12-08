@@ -19,30 +19,120 @@ const isCurrent = (match: string[]) =>
   match.some((m) => path === m || path.startsWith(`${m}/`));
 ---
 
-<header
-  id="site-nav"
-  data-tone={tone}
-  class="gutter fixed inset-x-0 top-0 z-50 flex h-20 items-center justify-between text-ink transition-[background-color,box-shadow] duration-500 data-[scrolled]:shadow-[0_1px_0_rgb(22_26_29/0.08)] data-[tone=forest]:text-cream data-[tone=mint]:bg-mint/0 data-[tone=paper]:bg-paper/0 data-[tone=forest]:bg-forest/0 data-[scrolled]:data-[tone=mint]:bg-mint/85 data-[scrolled]:data-[tone=paper]:bg-paper/85 data-[scrolled]:data-[tone=forest]:bg-forest/85 data-[scrolled]:backdrop-blur-lg"
->
-  <a href="/" aria-label="digitowly home">
-    <Logo />
-  </a>
-  <nav aria-label="Main">
-    <ul class="flex items-center gap-6 text-[0.95rem] font-medium sm:gap-10">
-      {links.map(({ href, label, match }) => (
-        <li>
-          <a
-            href={href}
-            aria-current={isCurrent(match) ? "page" : undefined}
-            class="relative py-2 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-calm hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
-          >
-            {label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+<!--
+  Full-width and transparent over the hero. Once the page scrolls it pulls in
+  from the edges and becomes a dark, slightly rounded bar over the forest. The current/hovered link gets an amber pixel.
+-->
+<header id="site-nav" data-tone={tone} class="fixed inset-x-0 top-0 z-50">
+  <div class="nav-bar gutter mx-auto flex h-20 max-w-[100rem] items-center justify-between">
+    <a href="/" aria-label="digitowly home">
+      <Logo />
+    </a>
+    <nav aria-label="Main">
+      <ul class="flex items-center gap-6 text-[0.95rem] font-medium sm:gap-10">
+        {links.map(({ href, label, match }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={isCurrent(match) ? "page" : undefined}
+              class="nav-link relative py-2"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
 </header>
+
+<style>
+  header {
+    padding-top: env(safe-area-inset-top);
+    transition: padding 0.5s var(--ease-calm);
+  }
+  .nav-bar {
+    color: var(--color-ink);
+    transition:
+      height 0.5s var(--ease-calm),
+      max-width 0.5s var(--ease-calm),
+      padding 0.5s var(--ease-calm),
+      background-color 0.5s var(--ease-calm),
+      box-shadow 0.5s var(--ease-calm),
+      border-radius 0.5s var(--ease-calm);
+  }
+  [data-tone="forest"] .nav-bar {
+    color: var(--color-cream);
+  }
+
+  #site-nav[data-scrolled] {
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem 0;
+  }
+  #site-nav[data-scrolled] .nav-bar {
+    height: 3.5rem;
+    padding-inline: 1rem;
+    border-radius: 0.875rem;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background-color: rgb(11 24 19 / 0.86);
+    box-shadow: inset 0 0 0 1px rgb(242 220 160 / 0.1);
+  }
+  #site-nav[data-scrolled][data-tone="mint"] .nav-bar {
+    background-color: rgb(196 242 221 / 0.88);
+    box-shadow: inset 0 0 0 1px rgb(18 58 49 / 0.12);
+  }
+  #site-nav[data-scrolled][data-tone="paper"] .nav-bar {
+    background-color: rgb(243 239 230 / 0.88);
+    box-shadow: inset 0 0 0 1px rgb(22 26 29 / 0.1);
+  }
+  @media (width >= 40rem) {
+    #site-nav[data-scrolled] {
+      padding-inline: 1.5rem;
+      padding-top: max(1rem, env(safe-area-inset-top));
+    }
+    #site-nav[data-scrolled] .nav-bar {
+      padding-inline: 1.25rem;
+    }
+  }
+  @media (width >= 64rem) {
+    #site-nav[data-scrolled] .nav-bar {
+      max-width: 64rem;
+    }
+  }
+
+  /* An amber pixel marks the link you're on or pointing at. */
+  .nav-link::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -12px;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    background: var(--color-amber);
+    opacity: 0;
+    transition: opacity 0.3s steps(2);
+  }
+  .nav-link:hover::before,
+  .nav-link:focus-visible::before,
+  .nav-link[aria-current="page"]::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    #site-nav[data-scrolled] .nav-bar {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background-color: var(--color-ground);
+    }
+    #site-nav[data-scrolled][data-tone="mint"] .nav-bar {
+      background-color: var(--color-mint);
+    }
+    #site-nav[data-scrolled][data-tone="paper"] .nav-bar {
+      background-color: var(--color-paper);
+    }
+  }
+</style>
 
 <script>
   const nav = document.getElementById("site-nav");
