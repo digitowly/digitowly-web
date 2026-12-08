@@ -4,8 +4,8 @@
  *
  * Apple asks that only its official badge artwork is used, unmodified, so
  * this shows the official SVG once it's been added (see
- * HAS_OFFICIAL_APP_STORE_BADGE in links.ts). Until then it renders a plain,
- * neutral button so the link still works and reads clearly.
+ * HAS_OFFICIAL_APP_STORE_BADGE in links.ts). Until then it's a pill button
+ * in the site's own style: pine on light pages, amber on dark ones.
  */
 import { HAS_OFFICIAL_APP_STORE_BADGE, RHYMATE_APP_STORE_URL } from "./links";
 
@@ -47,28 +47,19 @@ const label = "Download Rhymate on the App Store";
     rel="noopener noreferrer"
     aria-label={label}
     class:list={[
-      "group relative z-10 inline-flex h-12 items-center gap-3 rounded-[0.6rem] border px-4 transition-colors duration-500",
+      "group relative z-10 inline-flex items-center gap-3 rounded-full px-7 py-4 font-medium transition-colors duration-500",
       variant === "black"
-        ? "border-ink bg-ink text-paper hover:bg-pine"
-        : "border-cream/40 bg-ground text-cream hover:border-amber",
+        ? "bg-pine text-mint hover:bg-teal"
+        : "bg-amber text-forest hover:bg-cream",
       className,
     ]}
   >
-    <svg
-      viewBox="0 0 24 24"
+    Download on the App Store
+    <span
       aria-hidden="true"
-      class="size-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      class="transition-transform duration-500 ease-calm group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
     >
-      <path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-    </svg>
-    <span class="flex flex-col leading-none">
-      <span class="text-[0.65rem] opacity-80">Download on the</span>
-      <span class="mt-0.5 text-lg font-semibold tracking-tight">App Store</span>
+      ↗
     </span>
   </a>
 )}
