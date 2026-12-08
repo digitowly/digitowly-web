@@ -1,0 +1,61 @@
+---
+/**
+ * A soft radial glow drawn the pixel way: an ellipse of light quantised
+ * into a few colour steps with ordered (Bayer) dithering between them.
+ * `ramp` runs from the faintest step to the brightest; outside the glow is
+ * transparent. Rendered as crisp SVG cells, so it scales with its box.
+ */
+interface Props {
+  ramp: string[];
+  cols?: number;
+  rows?: number;
+  /** Falloff curve: higher keeps the bright core smaller. */
+  power?: number;
+  class?: string;
+}
+
+const {
+  ramp,
+  cols = 64,
+  rows = 64,
+  power = 1.6,
+  class: className,
+} = Astro.props;
+
+const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const levels = ramp.length;
+const runs: { x: number; y: number; w: number; c: number }[] = [];
+for (let y = 0; y < rows; y++) {
+  let prev = -1;
+  let start = 0;
+  const flush = (x: number) => {
+    if (prev >= 0) runs.push({ x: start, y, w: x - start, c: prev });
+  };
+  for (let x = 0; x < cols; x++) {
+    const dx = (x + 0.5) / cols - 0.5;
+    const dy = (y + 0.5) / rows - 0.5;
+    const r = Math.min(1, Math.hypot(dx, dy) * 2);
+    const v = (1 - r) ** power * levels;
+    const b = (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+    const c = Math.min(levels, Math.floor(v + b)) - 1;
+    if (c !== prev) {
+      flush(x);
+      prev = c;
+      start = x;
+    }
+  }
+  flush(cols);
+}
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={`0 0 ${cols} ${rows}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  class:list={["pointer-events-none", className]}
+>
+  {runs.map((r) => (
+    <rect x={r.x} y={r.y} width={r.w} height="1" fill={ramp[r.c]} />
+  ))}
+</svg>

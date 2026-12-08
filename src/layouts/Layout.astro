@@ -7,37 +7,78 @@ import "@fontsource/silkscreen/400.css";
 import "../styles/global.css";
 import Navigation from "../components/Navigation/Navigation.astro";
 import Footer from "../components/Footer/Footer.astro";
+import { organization, website } from "../seo";
 
 interface Props {
   title: string;
   description?: string;
   /** Tailwind background class of the first section, so the nav blends in. */
   tone?: "paper" | "mint" | "forest";
+  /** Social preview image, relative to the site root. */
+  image?: string;
+  imageAlt?: string;
+  /** Extra schema.org objects for this page (JSON-LD). */
+  schema?: Record<string, unknown>[];
+  /** Keep this page out of search results (e.g. the 404 page). */
+  noindex?: boolean;
 }
 
 const {
   title,
-  description = "digitowly is a small independent studio building calm, fast and accessible websites and apps.",
+  description = "digitowly is a small independent studio in Cologne building calm, fast and accessible websites and apps.",
   tone = "paper",
+  image = "/og/home.jpg",
+  imageAlt = "A pixel-art forest with the words “for digital places.”",
+  schema = [],
+  noindex = false,
 } = Astro.props;
+
+// Match the internal links and sitemap: no trailing slash (except "/").
+const path = Astro.url.pathname.replace(/(.)\/$/, "$1");
+const canonical = new URL(path, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [organization, website, ...schema],
+};
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tone={tone}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta
       name="theme-color"
       content={{ paper: "#f3efe6", mint: "#c4f2dd", forest: "#10241e" }[tone]}
     />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- Social previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="digitowly" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
   </head>
   <body class="flex min-h-svh flex-col">
     <Navigation tone={tone} />

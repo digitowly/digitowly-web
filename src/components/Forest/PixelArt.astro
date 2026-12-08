@@ -7,11 +7,12 @@ interface Props {
   rows: readonly string[];
   palette: Record<string, string>;
   class?: string;
+  style?: string;
   /** Accessible name. Without one the sprite is treated as decoration. */
   title?: string;
 }
 
-const { rows, palette, class: className, title } = Astro.props;
+const { rows, palette, class: className, style, title } = Astro.props;
 const h = rows.length;
 const w = Math.max(...rows.map((r) => r.length));
 
@@ -38,6 +39,7 @@ rows.forEach((row, y) => {
   viewBox={`0 0 ${w} ${h}`}
   shape-rendering="crispEdges"
   class={className}
+  style={style}
   role={title ? "img" : undefined}
   aria-hidden={title ? undefined : "true"}
 >

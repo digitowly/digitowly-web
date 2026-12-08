@@ -1,4 +1,5 @@
 ---
+import PixelGlow from "../../components/Forest/PixelGlow.astro";
 import Layout from "../../layouts/Layout.astro";
 import { releases } from "../../components/Rhymate/changelog";
 ---
@@ -7,21 +8,25 @@ import { releases } from "../../components/Rhymate/changelog";
   title="Rhymate changelog — digitowly"
   description="What's new in Rhymate, release by release."
   tone="mint"
+  image="/og/rhymate.jpg"
+  imageAlt="Rhymate on iPhone: a song with chords above the lyrics"
 >
   <section class="gutter relative overflow-hidden bg-mint pt-36 pb-16 text-pine sm:pt-44 sm:pb-24">
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute -top-[25vw] -right-[30vw] size-[70vw] rounded-full bg-[#91ffe2]/70 blur-3xl"
-    ></div>
-    <p class="rise relative text-sm font-medium tracking-[0.2em] text-teal uppercase">
-      <a href="/rhymate" class="hover:underline">Rhymate</a> · Changelog
+    <PixelGlow
+      ramp={["#b9f3dd", "#adf5de", "#a0f8df", "#91ffe2"]}
+      class="pointer-events-none absolute -top-[25vw] -right-[30vw] size-[70vw]"
+    />
+    <p class="pixel rise relative text-pixel text-teal">
+      <a href="/rhymate" class="hover:underline">
+        Rhymate
+      </a>{" "}
+      · Changelog
     </p>
     <h1
       class="display rise relative mt-6 text-huge text-balance"
       style="animation-delay: 120ms"
     >
-      What’s{" "}
-      <span class="serif-accent tracking-normal text-teal">new.</span>
+      What’s <span class="serif-accent tracking-normal text-teal">new.</span>
     </h1>
     <p
       class="rise relative mt-10 max-w-xl text-lg leading-relaxed text-pine/80"
@@ -41,9 +46,7 @@ import { releases } from "../../components/Rhymate/changelog";
         >
           <div>
             <h2 class="display text-big">{version}</h2>
-            <p class="mt-2 text-sm font-medium tracking-[0.2em] text-teal uppercase">
-              {date}
-            </p>
+            <p class="pixel mt-2 text-pixel text-teal">{date}</p>
             <p class="serif-accent mt-4 text-2xl leading-snug text-ink/80">
               {summary}
             </p>

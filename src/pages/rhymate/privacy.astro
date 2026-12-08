@@ -1,4 +1,5 @@
 ---
+import PixelGlow from "../../components/Forest/PixelGlow.astro";
 import Layout from "../../layouts/Layout.astro";
 import PolicySection from "../../components/Privacy/PolicySection.astro";
 
@@ -9,14 +10,19 @@ const lastUpdated = "November 2026";
   title="Rhymate privacy — digitowly"
   description="How Rhymate handles your data. No accounts, no analytics, no ads. Your lyrics stay on your devices."
   tone="mint"
+  image="/og/rhymate.jpg"
+  imageAlt="Rhymate on iPhone: a song with chords above the lyrics"
 >
   <section class="gutter relative overflow-hidden bg-mint pt-36 pb-16 text-pine sm:pt-44 sm:pb-24">
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute -top-[25vw] -right-[30vw] size-[70vw] rounded-full bg-[#91ffe2]/70 blur-3xl"
-    ></div>
-    <p class="rise relative text-sm font-medium tracking-[0.2em] text-teal uppercase">
-      <a href="/rhymate" class="hover:underline">Rhymate</a> · Privacy
+    <PixelGlow
+      ramp={["#b9f3dd", "#adf5de", "#a0f8df", "#91ffe2"]}
+      class="pointer-events-none absolute -top-[25vw] -right-[30vw] size-[70vw]"
+    />
+    <p class="pixel rise relative text-pixel text-teal">
+      <a href="/rhymate" class="hover:underline">
+        Rhymate
+      </a>{" "}
+      · Privacy
     </p>
     <h1
       class="display rise relative mt-6 text-huge text-balance"

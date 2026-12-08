@@ -13,6 +13,10 @@
 
   /* skauz */
   --color-forest: #10241e;
+  /* forest ground, slab and plant ink (mirrors Forest/palette.ts) */
+  --color-ground: #0b1813;
+  --color-slab: #0f211a;
+  --color-leaf: #17402f;
   --color-canopy: #009b77;
   --color-amber: #ffa800;
   --color-bark: #ba8c52;
@@ -35,6 +39,10 @@
   --text-huge--line-height: 0.92;
   --text-big: clamp(2.25rem, 5vw, 4.5rem);
   --text-big--line-height: 1;
+  /* Silkscreen sits on an 8-unit grid, so whole multiples of 8px keep its
+     pixels square and sharp. */
+  --text-pixel: 16px;
+  --text-pixel--line-height: 1.5;
 
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -46,7 +54,9 @@
   }
 
   /* film grain over everything, so flat colour fields feel like paper */
-  body::after {
+  /* Film grain only on light pages; on the pixel forest it would be
+     texture on texture. */
+  html:not([data-tone="forest"]) body::after {
     content: "";
     position: fixed;
     inset: 0;
@@ -82,12 +92,56 @@
 
 @utility pixel {
   font-family: var(--font-pixel);
+  font-synthesis: none;
   font-weight: 400;
   letter-spacing: 0.02em;
 }
 
 @utility gutter {
   @apply px-5 sm:px-10 lg:px-16 2xl:px-24;
+}
+
+/*
+ * Stepped "pixel" corners for content surfaces. --step is the size of one
+ * stair; two stairs per corner read as a rounded pixel slab.
+ */
+@utility pixel-frame {
+  --step: var(--frame-step, 6px);
+  --s2: calc(var(--step) * 2);
+  clip-path: polygon(
+    var(--s2) 0,
+    calc(100% - var(--s2)) 0,
+    calc(100% - var(--s2)) var(--step),
+    calc(100% - var(--step)) var(--step),
+    calc(100% - var(--step)) var(--s2),
+    100% var(--s2),
+    100% calc(100% - var(--s2)),
+    calc(100% - var(--step)) calc(100% - var(--s2)),
+    calc(100% - var(--step)) calc(100% - var(--step)),
+    calc(100% - var(--s2)) calc(100% - var(--step)),
+    calc(100% - var(--s2)) 100%,
+    var(--s2) 100%,
+    var(--s2) calc(100% - var(--step)),
+    var(--step) calc(100% - var(--step)),
+    var(--step) calc(100% - var(--s2)),
+    0 calc(100% - var(--s2)),
+    0 var(--s2),
+    var(--step) var(--s2),
+    var(--step) var(--step),
+    var(--s2) var(--step)
+  );
+  @media (width >= 40rem) {
+    --step: var(--frame-step-sm, 8px);
+  }
+}
+
+/*
+ * The opaque dark slab for content in the forest: a step above the ground,
+ * with a faint cream hairline so it reads as a surface, not a hole.
+ */
+@utility deep-slab {
+  background-color: var(--color-slab);
+  box-shadow: inset 0 0 0 1px rgb(242 220 160 / 0.1);
 }
 
 @utility rise {
@@ -109,11 +163,10 @@
 .firefly {
   position: absolute;
   background: var(--color-amber);
-  box-shadow:
-    0 0 0 3px rgb(255 168 0 / 0.22),
-    0 0 14px 3px rgb(255 168 0 / 0.35);
+  /* A hard one-pixel halo, no soft glow: they're pixels, not bokeh. */
+  box-shadow: 0 0 0 4px rgb(255 168 0 / 0.2);
   opacity: 0;
-  animation: firefly 7s ease-in-out infinite;
+  animation: firefly 7s steps(42) infinite;
 }
 
 @keyframes firefly {

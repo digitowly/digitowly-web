@@ -1,0 +1,67 @@
+---
+/**
+ * The dark ground everything below the hero sits on: dithered night fog
+ * with faint trunks (see deep-forest.ts), drifting slower than the page.
+ * It fades in from the top so it meets the hero without a seam, and falls
+ * back to a plain dark gradient without JS.
+ */
+
+interface Props {
+  class?: string;
+}
+
+import Eyes from "./Eyes.astro";
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["deep-forest relative overflow-clip", className]}>
+  <div
+    aria-hidden="true"
+    class="df-layers pointer-events-none absolute inset-0"
+  >
+    <div class="df-ground absolute inset-x-0 -top-[35%] -bottom-[40vh]"></div>
+    <div class="df-vignette absolute inset-0"></div>
+    <Eyes />
+  </div>
+  <div class="relative">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .deep-forest {
+    background: linear-gradient(var(--color-forest), var(--color-ground) 60vh);
+  }
+  .df-layers {
+    mask-image: linear-gradient(transparent, #000 50vh);
+  }
+  .df-ground {
+    background-repeat: repeat;
+    image-rendering: pixelated;
+    opacity: 0;
+    transition: opacity 1.4s var(--ease-calm);
+    will-change: transform;
+  }
+  /* The edges of the forest fall away into darkness. */
+  .df-vignette {
+    background: linear-gradient(
+      90deg,
+      rgb(4 10 8 / 0.7),
+      rgb(4 10 8 / 0) 22%,
+      rgb(4 10 8 / 0) 78%,
+      rgb(4 10 8 / 0.7)
+    );
+  }
+  [data-ready] .df-ground {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import { mountDeepForest } from "./deep-forest";
+
+  document
+    .querySelectorAll<HTMLElement>(".deep-forest")
+    .forEach((el) => void mountDeepForest(el));
+</script>
