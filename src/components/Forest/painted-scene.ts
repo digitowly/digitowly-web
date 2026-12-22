@@ -16,6 +16,7 @@ import {
   mix,
   ramp,
   rng,
+  runSliced,
   shape,
   stroke,
 } from "./brush";
@@ -40,7 +41,11 @@ const C = {
   page: hex(palette.ground),
 };
 
-export function paintScene(ctx: Ctx, W: number, H: number) {
+/**
+ * Paints the scene step by step: it yields after every row or clump so the
+ * caller can spread the work over several tasks (see `runSliced`).
+ */
+export function* paintScene(ctx: Ctx, W: number, H: number) {
   const rnd = rng(2026);
   // Scene unit: on tall phone screens it grows with the height so trees
   // keep their proportions instead of stretching into lollipops.
@@ -95,6 +100,7 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
         (rnd() - 0.5) * skyW * 0.6,
       );
     }
+    yield;
   }
 
   // A clump of foliage: a flat shadow shape, a lit shape nudged toward
@@ -139,6 +145,7 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
     }
   };
 
+  yield;
   // ── Far canopy, lost in haze (two rows, the back one paler) ──────────
   for (const [row, fade] of [
     [0, 0.55],
@@ -158,6 +165,7 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
         U * 0.045,
       );
     }
+    yield;
   }
   // The shaded forest floor under the far trees.
   ctx.fillStyle = `rgb(${mix(C.haze[0], C.ground[1], 0.6).map(Math.round).join(" ")})`;
@@ -182,8 +190,10 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
         0.8,
       );
     }
+    yield;
   }
 
+  yield;
   // ── Light shaft: thin veils that stop short of the ground ────────────
   ctx.globalCompositeOperation = "screen";
   for (let i = 0; i < 80; i++) {
@@ -202,9 +212,11 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
       C.glow,
       0.022 + rnd() * 0.03,
     );
+    yield;
   }
   ctx.globalCompositeOperation = "source-over";
 
+  yield;
   // ── Mid trees ────────────────────────────────────────────────────────
   const trees = [
     { x: 0.2, h: 0.5, r: 0.11 },
@@ -253,8 +265,10 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
         U * 0.04,
       );
     }
+    yield;
   }
 
+  yield;
   // ── Ground ───────────────────────────────────────────────────────────
   ctx.fillStyle = `rgb(${C.ground[1].join(" ")})`;
   ctx.fillRect(0, groundY, W, H - groundY);
@@ -281,6 +295,7 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
         (rnd() - 0.5) * l * 0.25,
       );
     }
+    yield;
   }
   // Where the light lands: a warm patch on the forest floor.
   for (let i = 0; i < 18; i++) {
@@ -300,8 +315,10 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
       C.leaf[4],
       0.45,
     );
+    yield;
   }
 
+  yield;
   // ── Foreground framing foliage ───────────────────────────────────────
   const framing = [
     { x: 0, y: 0.05, r: 0.3 },
@@ -319,8 +336,10 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
       0.95,
       U * 0.06,
     );
+    yield;
   }
 
+  yield;
   // ── Sink into the page colour at the bottom ──────────────────────────
   // More and more broad strokes of the forest colour, so the scene meets
   // the dark page below with a painted edge instead of a gradient.
@@ -346,6 +365,7 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
         (rnd() - 0.5) * U * 0.015,
       );
     }
+    yield;
   }
   // The last stretch melts into the exact page colour, so there's no edge
   // where the hero ends and the forest below begins.
@@ -355,12 +375,14 @@ export function paintScene(ctx: Ctx, W: number, H: number) {
   ctx.fillStyle = melt;
   ctx.fillRect(0, H * 0.8, W, H * 0.2);
 
+  yield;
   // ── Paper grain ──────────────────────────────────────────────────────
   const grains = Math.round((W * H) / 90);
   for (let i = 0; i < grains; i++) {
     const v = rnd() < 0.5 ? 255 : 0;
     ctx.fillStyle = `rgb(${v} ${v} ${v} / ${0.025 + rnd() * 0.04})`;
     ctx.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.5, 1 + rnd() * 1.5);
+    if (i % 512 === 0) yield;
   }
 }
 
@@ -424,24 +446,31 @@ export function mountPainted(canvas: HTMLCanvasElement) {
     frame = requestAnimationFrame(loop);
   };
 
-  const layout = () => {
+  let job = 0;
+  const layout = async () => {
     const w = host.clientWidth;
     const h = host.clientHeight;
     if (!w || !h || (w === W && h === H)) return;
-    W = w;
-    H = h;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    canvas.style.width = `${W}px`;
-    canvas.style.height = `${H}px`;
+    const id = ++job;
+    // The scene is soft paint, so 1.5x is as sharp as it ever looks and
+    // saves almost half the pixels on 2x/3x phones.
+    const d = Math.min(1.5, window.devicePixelRatio || 1);
     const off = document.createElement("canvas");
-    off.width = canvas.width;
-    off.height = canvas.height;
+    off.width = Math.round(w * d);
+    off.height = Math.round(h * d);
     const o = off.getContext("2d");
     if (!o) return;
-    o.scale(dpr, dpr);
-    paintScene(o, W, H);
+    o.scale(d, d);
+    // Painted in slices and only swapped in once done, so a resize
+    // mid-paint just starts over and the old picture stays up meanwhile.
+    if (!(await runSliced(paintScene(o, w, h), () => id !== job))) return;
+    W = w;
+    H = h;
+    dpr = d;
+    canvas.width = off.width;
+    canvas.height = off.height;
+    canvas.style.width = `${W}px`;
+    canvas.style.height = `${H}px`;
     base = off;
     const r = rng(7);
     // Specks only where the light shaft is.
@@ -459,13 +488,12 @@ export function mountPainted(canvas: HTMLCanvasElement) {
     canvas.dataset.ready = "";
   };
 
-  layout();
-  start();
+  void layout().then(start);
 
   let t: number | undefined;
   new ResizeObserver(() => {
     clearTimeout(t);
-    t = window.setTimeout(layout, 150);
+    t = window.setTimeout(() => void layout(), 150);
   }).observe(host);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;

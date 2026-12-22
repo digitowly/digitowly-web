@@ -24,7 +24,8 @@ const {
 
 const file = `badges/app-store-${variant}.svg`;
 const official = HAS_OFFICIAL_APP_STORE_BADGE;
-const label = "Download Rhymate on the App Store";
+// Starts with the visible text so voice control ("click Download on…") works.
+const label = "Download on the App Store: Rhymate";
 ---
 
 {official ? (

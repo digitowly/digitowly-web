@@ -14,6 +14,15 @@ export function rasterizePainted() {
     const clone = svg.cloneNode(true) as SVGSVGElement;
     // The inline style (size, offset) belongs on the <img>, not inside it.
     clone.removeAttribute("style");
+    // Give the image the size it's shown at. Otherwise its natural size
+    // comes from the viewBox, and stretched SVGs (preserveAspectRatio
+    // none) end up with a different aspect ratio than they're drawn at.
+    const w = svg.clientWidth;
+    const h = svg.clientHeight;
+    if (w && h) {
+      clone.setAttribute("width", String(w));
+      clone.setAttribute("height", String(h));
+    }
     const computed = getComputedStyle(svg);
     clone.style.color = computed.color;
     // Fill set by a class (e.g. Tailwind's fill-current) is lost with the

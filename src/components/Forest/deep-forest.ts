@@ -6,7 +6,7 @@
  * (strokes crossing an edge are also painted on the far side), so it
  * repeats seamlessly at any page height.
  */
-import { type Ctx, type RGB, hex, mix, rng, stroke } from "./brush";
+import { type Ctx, type RGB, hex, mix, rng, runSliced, stroke } from "./brush";
 import { palette } from "./palette";
 
 /** Tile size in CSS px. Large, so the repeat is hard to spot. */
@@ -52,7 +52,8 @@ function wrapped(
   }
 }
 
-export function paintGround(ctx: Ctx) {
+/** Paints the tile step by step, yielding between strokes (see `runSliced`). */
+export function* paintGround(ctx: Ctx) {
   const rnd = rng(311);
   ctx.fillStyle = `rgb(${C.ground.join(" ")})`;
   ctx.fillRect(0, 0, T, T);
@@ -60,13 +61,13 @@ export function paintGround(ctx: Ctx) {
   // Layers of strokes, broad and faint first, then narrower and a little
   // stronger, all running roughly sideways like a wash laid in with a flat
   // brush. A few near-black strokes deepen the shadows between them.
-  const pass = (
+  function* pass(
     count: number,
     width: [number, number],
     length: [number, number],
     alpha: [number, number],
     tint: () => RGB,
-  ) => {
+  ) {
     for (let i = 0; i < count; i++) {
       const x = rnd() * T;
       const y = rnd() * T;
@@ -91,8 +92,9 @@ export function paintGround(ctx: Ctx) {
           (r() - 0.5) * w * 0.8,
         ),
       );
+      yield;
     }
-  };
+  }
   const tint = () =>
     mix(
       C.ground,
@@ -100,15 +102,16 @@ export function paintGround(ctx: Ctx) {
       0.5 + rnd() * 0.5,
     );
 
-  pass(70, [110, 220], [500, 1100], [0.22, 0.4], tint);
-  pass(26, [80, 160], [400, 900], [0.25, 0.4], () => C.deep);
-  pass(90, [30, 70], [180, 520], [0.12, 0.26], tint);
+  yield* pass(70, [110, 220], [500, 1100], [0.22, 0.4], tint);
+  yield* pass(26, [80, 160], [400, 900], [0.25, 0.4], () => C.deep);
+  yield* pass(90, [30, 70], [180, 520], [0.12, 0.26], tint);
 
   // Paper grain, kept inside the tile so the seams match.
   for (let i = 0; i < (T * T) / 140; i++) {
     const v = rnd() < 0.5 ? 255 : 0;
     ctx.fillStyle = `rgb(${v} ${v} ${v} / ${0.015 + rnd() * 0.025})`;
     ctx.fillRect(rnd() * (T - 2), rnd() * (T - 2), 1 + rnd(), 1 + rnd());
+    if (i % 512 === 0) yield;
   }
 }
 
@@ -120,14 +123,15 @@ export async function mountDeepForest(root: HTMLElement) {
   const ground = root.querySelector<HTMLElement>(".df-ground");
   if (!ground) return;
 
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  // A dark, soft wash: 1x is plenty and a quarter of the work of 2x.
+  const dpr = 1;
   const c = document.createElement("canvas");
   c.width = Math.round(T * dpr);
   c.height = Math.round(T * dpr);
   const ctx = c.getContext("2d");
   if (!ctx) return;
   ctx.scale(dpr, dpr);
-  paintGround(ctx);
+  await runSliced(paintGround(ctx));
   const url = await new Promise<string>((res) =>
     c.toBlob((b) => res(b ? URL.createObjectURL(b) : ""), "image/webp", 0.9),
   );

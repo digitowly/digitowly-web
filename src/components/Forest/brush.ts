@@ -138,3 +138,30 @@ export function shape(
   }
   ctx.fill();
 }
+
+const yieldToMain = (): Promise<void> => {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } })
+    .scheduler;
+  return s?.yield ? s.yield() : new Promise((r) => setTimeout(r, 0));
+};
+
+/**
+ * Runs a step-by-step painter, handing control back to the browser every
+ * `budget` ms so a big painting never blocks the page in one long task.
+ * Resolves to false if `cancelled()` turns true between slices.
+ */
+export async function runSliced(
+  steps: Iterator<unknown>,
+  cancelled: () => boolean = () => false,
+  budget = 12,
+): Promise<boolean> {
+  let t = performance.now();
+  while (!steps.next().done) {
+    if (performance.now() - t > budget) {
+      await yieldToMain();
+      if (cancelled()) return false;
+      t = performance.now();
+    }
+  }
+  return true;
+}

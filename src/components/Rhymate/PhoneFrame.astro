@@ -7,9 +7,17 @@ interface Props {
   alt: string;
   class?: string;
   loading?: "eager" | "lazy";
+  /** Rendered width hint for responsive images. */
+  sizes?: string;
 }
 
-const { src, alt, class: className, loading = "lazy" } = Astro.props;
+const {
+  src,
+  alt,
+  class: className,
+  loading = "lazy",
+  sizes = "(min-width: 1024px) 22rem, 70vw",
+} = Astro.props;
 ---
 
 <figure
@@ -22,7 +30,7 @@ const { src, alt, class: className, loading = "lazy" } = Astro.props;
     src={src}
     alt={alt}
     widths={[320, 480, 720]}
-    sizes="(min-width: 1024px) 22rem, 70vw"
+    sizes={sizes}
     loading={loading}
     class="block h-auto w-full rounded-[2.1rem]"
   />

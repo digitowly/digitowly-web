@@ -130,7 +130,7 @@ const principles = [
             look up species and log your own sightings. Private by default,
             because some owls prefer not to be famous.
           </p>
-          <p class="eyebrow mt-8 text-cream/45">Web · iOS · Android</p>
+          <p class="eyebrow mt-8 text-cream/65">Web · iOS · Android</p>
           <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
             <a
               href={SKAUZ_URL}
@@ -151,7 +151,7 @@ const principles = [
               href="/skauz"
               class="inline-flex items-center gap-3 font-medium text-amber after:absolute after:inset-0"
             >
-              Take a look
+              Take a look<span class="sr-only"> at Skauz</span>
               <span
                 aria-hidden="true"
                 class="transition-transform duration-500 ease-calm group-hover:translate-x-1.5"
@@ -177,7 +177,7 @@ const principles = [
             src={owl}
             alt="The Skauz owl: a forest-green owl with amber eyes in front of pine trees"
             widths={[240, 400, 640]}
-            sizes="(min-width: 768px) 20rem, 60vw"
+            sizes="(min-width: 1024px) 20rem, (min-width: 640px) 18rem, 14rem"
             class="absolute top-1/2 left-1/2 w-56 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_30px_40px_rgb(0_0_0/0.35)] transition-transform duration-700 ease-calm group-hover:-translate-y-[54%] sm:w-72 lg:w-80"
           />
         </div>
@@ -201,6 +201,7 @@ const principles = [
           />
           <PhoneFrame
             src={editor}
+            sizes="(min-width: 640px) 16rem, 14rem"
             alt="Rhymate's editor showing the song Open Road with chords above the lyrics"
             class="absolute top-10 left-1/2 w-56 -translate-x-1/2 -rotate-[4deg] transition-transform duration-700 ease-calm group-hover:-translate-y-3 sm:w-64 md:top-20"
           />
@@ -218,7 +219,7 @@ const principles = [
             A songwriting app for lyrics, chords and finding a rhyme at 2am. It
             opens right where you left off.
           </p>
-          <p class="eyebrow mt-8 text-cream/45">iPhone · iPad · Mac</p>
+          <p class="eyebrow mt-8 text-cream/65">iPhone · iPad · Mac</p>
           <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
             <AppStoreBadge variant="white" />
             <!-- Stretched link: the whole card opens the Rhymate page. -->
@@ -226,7 +227,7 @@ const principles = [
               href="/rhymate"
               class="inline-flex items-center gap-3 font-medium text-amber after:absolute after:inset-0"
             >
-              Take a look
+              Take a look<span class="sr-only"> at Rhymate</span>
               <span
                 aria-hidden="true"
                 class="transition-transform duration-500 ease-calm group-hover:translate-x-1.5"
