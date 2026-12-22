@@ -1,13 +1,10 @@
 /**
- * Flat, modern plant graphics that dissolve into pixels toward their tips —
- * crisp vector up close, breaking into the pixel forest as they recede.
+ * Plant shapes for the painted botanicals (see Botanical.astro).
  *
  * Plants are built from three primitives in a local frame (x runs from the
  * base toward the tip): pointed "blades" made of two quadratic curves, round
  * "discs", and "slits" torn into the leaf. They're then placed on the page
- * frame (rotated, scaled, optionally mirrored). Because each blade edge is a
- * parabola, we can test points against the exact vector shape and sample it
- * onto a pixel grid for the dissolve.
+ * frame (rotated, scaled, optionally mirrored) and returned as SVG paths.
  */
 
 type Pt = readonly [number, number];
@@ -38,7 +35,7 @@ interface Slit {
 interface Local {
   shapes: Shape[];
   slits: Slit[];
-  /** Extent along local x, used for the dissolve. */
+  /** Extent along local x. */
   len: number;
 }
 
@@ -182,32 +179,12 @@ export interface Placement {
   /** Final size of the plant's length, in px at design scale. */
   size?: number;
   mirror?: boolean;
-  /** Where along the plant (0 = base, 1 = tip) pixels take over. */
-  dissolve?: number;
-  /** Pixel cell size in design px. */
-  cell?: number;
-}
-
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  fill: Fill;
 }
 
 export interface Botanical {
   viewBox: [number, number, number, number];
   paths: { d: string; fill: Fill }[];
   slits: { d: string; w: number }[];
-  clip: string;
-  pixels: Rect[];
-  cell: number;
-}
-
-function hash(x: number, y: number) {
-  let h = (x * 374761393 + y * 668265263) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
 export function makeBotanical(p: Placement): Botanical {
@@ -223,11 +200,6 @@ export function makeBotanical(p: Placement): Botanical {
     const y = q[1] * k * my;
     return [x * ca - y * sa, x * sa + y * ca];
   };
-  const back = (q: Pt): Pt => {
-    const x = q[0] * ca + q[1] * sa;
-    const y = -q[0] * sa + q[1] * ca;
-    return [x / k, (y / k) * my];
-  };
 
   const shapes: Shape[] = local.shapes.map((s) =>
     s.kind === "disc"
@@ -241,7 +213,7 @@ export function makeBotanical(p: Placement): Botanical {
   }));
 
   // Bounds from every point that shapes the outline (control points bound
-  // the curves), padded for drifting pixels.
+  // the curves).
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
@@ -256,12 +228,12 @@ export function makeBotanical(p: Placement): Botanical {
     if (s.kind === "disc") grow(s.c, s.r);
     else [s.a, s.b, s.cu, s.cl].forEach((q) => grow(q));
   }
-  const cell = p.cell ?? 6;
-  const pad = cell * 8;
-  x0 = Math.floor((x0 - pad) / cell) * cell;
-  y0 = Math.floor((y0 - pad) / cell) * cell;
-  x1 = Math.ceil((x1 + pad) / cell) * cell;
-  y1 = Math.ceil((y1 + pad) / cell) * cell;
+  // A little room for the paint filter's wobbly edges.
+  const pad = 16;
+  x0 = Math.floor(x0 - pad);
+  y0 = Math.floor(y0 - pad);
+  x1 = Math.ceil(x1 + pad);
+  y1 = Math.ceil(y1 + pad);
 
   const f = (n: number) => +n.toFixed(1);
   const paths = shapes.map((s) => {
@@ -280,120 +252,6 @@ export function makeBotanical(p: Placement): Botanical {
   // Ribs on top.
   paths.sort((p1, p2) => +(p1.fill === "rib") - +(p2.fill === "rib"));
 
-  // Which fill covers point q (topmost wins), or null.
-  const sample = (q: Pt): Fill | null => {
-    for (const s of slits) {
-      const vx = s.b[0] - s.a[0];
-      const vy = s.b[1] - s.a[1];
-      const t = Math.max(
-        0,
-        Math.min(
-          1,
-          ((q[0] - s.a[0]) * vx + (q[1] - s.a[1]) * vy) / (vx * vx + vy * vy),
-        ),
-      );
-      if (Math.hypot(q[0] - s.a[0] - vx * t, q[1] - s.a[1] - vy * t) < s.w / 2)
-        return null;
-    }
-    let hit: Fill | null = null;
-    for (const s of shapes) {
-      let inside: boolean;
-      if (s.kind === "disc") {
-        inside = Math.hypot(q[0] - s.c[0], q[1] - s.c[1]) <= s.r;
-      } else {
-        const dx = s.b[0] - s.a[0];
-        const dy = s.b[1] - s.a[1];
-        const l2 = dx * dx + dy * dy;
-        const l = Math.sqrt(l2);
-        const u = ((q[0] - s.a[0]) * dx + (q[1] - s.a[1]) * dy) / l2;
-        if (u < 0 || u > 1) continue;
-        const nx = -dy / l;
-        const ny = dx / l;
-        const mx = (s.a[0] + s.b[0]) / 2;
-        const my2 = (s.a[1] + s.b[1]) / 2;
-        let up = (s.cu[0] - mx) * nx + (s.cu[1] - my2) * ny;
-        let dn = (s.cl[0] - mx) * nx + (s.cl[1] - my2) * ny;
-        if (up < dn) [up, dn] = [dn, up];
-        const v = (q[0] - s.a[0]) * nx + (q[1] - s.a[1]) * ny;
-        const g = 2 * u * (1 - u);
-        inside = v <= g * up && v >= g * dn;
-      }
-      if (inside && (hit === null || s.fill === "rib" || hit !== "rib"))
-        hit = s.fill;
-    }
-    return hit;
-  };
-
-  const t0 = p.dissolve ?? 0.7;
-  const cutX = t0 * local.len;
-  const pixels: Rect[] = [];
-  const cols = Math.round((x1 - x0) / cell);
-  const rows = Math.round((y1 - y0) / cell);
-  const grid: (Fill | null)[][] = Array.from({ length: rows }, () =>
-    Array(cols).fill(null),
-  );
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      const q: Pt = [x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell];
-      const lx = back(q)[0];
-      if (lx < cutX - cell) continue;
-      const fill = sample(q);
-      if (!fill) continue;
-      // Density fades from solid at the cut to sparse at the tip.
-      const d = Math.max(0, (lx - cutX) / (local.len - cutX));
-      // Solid just past the cut, then crumbling apart toward the tip.
-      const keep = d < 0.12 ? 1 : 1 - ((d - 0.12) / 0.88) ** 0.9 * 0.9;
-      if (hash(i + 7919, j) < keep) grid[j][i] = fill;
-      // A few pixels break off and drift outward along the plant.
-      if (d > 0.15 && hash(i, j) < 0.035 * d) {
-        const [ox, oy] = fwd([1, 0]);
-        const len = Math.hypot(ox, oy);
-        const steps = 2 + Math.floor(hash(j, i) * 5 * d);
-        const di = Math.round((ox / len) * steps);
-        const dj = Math.round((oy / len) * steps);
-        const ii = i + di;
-        const jj = j + dj;
-        if (ii >= 0 && jj >= 0 && ii < cols && jj < rows) grid[jj][ii] = fill;
-      }
-    }
-  }
-  for (let j = 0; j < rows; j++) {
-    let i = 0;
-    while (i < cols) {
-      const fill = grid[j][i];
-      if (!fill) {
-        i++;
-        continue;
-      }
-      let e = i;
-      while (e < cols && grid[j][e] === fill) e++;
-      pixels.push({
-        x: x0 + i * cell,
-        y: y0 + j * cell,
-        w: (e - i) * cell,
-        fill,
-      });
-      i = e;
-    }
-  }
-
-  // The vector part covers everything before the cut (overlapping the
-  // first row of pixels so there's no gap).
-  const big = local.len * 4;
-  const cx = cutX - cell * 0.5;
-  const clip = [
-    [-big, -big],
-    [cx, -big],
-    [cx, big],
-    [-big, big],
-  ]
-    .map((q) =>
-      fwd(q as unknown as Pt)
-        .map(f)
-        .join(","),
-    )
-    .join(" ");
-
   return {
     viewBox: [x0, y0, x1 - x0, y1 - y0],
     paths,
@@ -401,8 +259,5 @@ export function makeBotanical(p: Placement): Botanical {
       d: `M${f(s.a[0])} ${f(s.a[1])}L${f(s.b[0])} ${f(s.b[1])}`,
       w: f(s.w),
     })),
-    clip,
-    pixels,
-    cell,
   };
 }

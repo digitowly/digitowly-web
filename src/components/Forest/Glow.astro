@@ -1,0 +1,23 @@
+---
+/**
+ * A soft round glow, like light pooled on wet paint. `ramp` runs from the
+ * faintest colour at the edge to the brightest in the middle. Size it with
+ * a width class; it stays square.
+ */
+interface Props {
+  ramp: string[];
+  class?: string;
+}
+
+const { ramp, class: className } = Astro.props;
+const stops = [...ramp]
+  .reverse()
+  .map((c, i, all) => `${c} ${Math.round((i / (all.length - 1)) * 62)}%`)
+  .join(", ");
+---
+
+<div
+  aria-hidden="true"
+  class:list={["pointer-events-none aspect-square rounded-full", className]}
+  style={`background-image: radial-gradient(closest-side, ${stops}, transparent 100%); filter: blur(2px)`}
+></div>

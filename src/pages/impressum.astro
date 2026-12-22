@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import DeepForest from "../components/Forest/DeepForest.astro";
 import Surface from "../components/Forest/Surface.astro";
-import PixelEdge from "../components/Forest/PixelEdge.astro";
+import PaintedHills from "../components/Forest/PaintedHills.astro";
 ---
 
 <Layout
@@ -12,7 +12,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
 >
   <DeepForest class="text-cream">
     <section class="gutter pt-36 pb-4 sm:pt-44 sm:pb-8">
-      <p class="pixel text-pixel text-sage">Legal notice</p>
+      <p class="eyebrow text-sage">Legal notice</p>
       <h1 class="display mt-6 text-huge">Impressum</h1>
     </section>
     <Surface class="deep-slab p-6 sm:p-10 lg:p-14">
@@ -20,7 +20,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
         <div class="grid max-w-5xl gap-x-16 gap-y-10 text-cream/75 md:grid-cols-2">
           <!-- Angaben gemäß § 5 TMG -->
           <section>
-            <h2 class="pixel mb-3 border-t border-cream/15 pt-4 text-pixel text-sage">
+            <h2 class="eyebrow mb-3 border-t border-cream/15 pt-4 text-sage">
               Angaben gemäß § 5 TMG
             </h2>
             <div class="space-y-2 leading-relaxed">
@@ -36,7 +36,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
 
           <!-- Kontakt -->
           <section>
-            <h2 class="pixel mb-3 border-t border-cream/15 pt-4 text-pixel text-sage">
+            <h2 class="eyebrow mb-3 border-t border-cream/15 pt-4 text-sage">
               Kontakt
             </h2>
             <div class="space-y-2 leading-relaxed">
@@ -47,7 +47,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
 
           <!-- Gewerbeanmeldung -->
           <section>
-            <h2 class="pixel mb-3 border-t border-cream/15 pt-4 text-pixel text-sage">
+            <h2 class="eyebrow mb-3 border-t border-cream/15 pt-4 text-sage">
               Gewerbeanmeldung
             </h2>
             <div class="space-y-2 leading-relaxed">
@@ -58,7 +58,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
 
           <!-- Steuernummer -->
           <section>
-            <h2 class="pixel mb-3 border-t border-cream/15 pt-4 text-pixel text-sage">
+            <h2 class="eyebrow mb-3 border-t border-cream/15 pt-4 text-sage">
               Steuernummer
             </h2>
             <div class="space-y-2 leading-relaxed">
@@ -69,7 +69,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
 
           <!-- Streitschlichtung -->
           <section>
-            <h2 class="pixel mb-3 border-t border-cream/15 pt-4 text-pixel text-sage">
+            <h2 class="eyebrow mb-3 border-t border-cream/15 pt-4 text-sage">
               Streitschlichtung
             </h2>
             <div class="space-y-2 leading-relaxed">
@@ -89,7 +89,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
 
           <!-- Haftung für Inhalte -->
           <section>
-            <h2 class="pixel mb-3 border-t border-cream/15 pt-4 text-pixel text-sage">
+            <h2 class="eyebrow mb-3 border-t border-cream/15 pt-4 text-sage">
               Haftung für Inhalte
             </h2>
             <div class="space-y-2 leading-relaxed">
@@ -107,7 +107,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
 
           <!-- Urheberrecht -->
           <section>
-            <h2 class="pixel mb-3 border-t border-cream/15 pt-4 text-pixel text-sage">
+            <h2 class="eyebrow mb-3 border-t border-cream/15 pt-4 text-sage">
               Urheberrecht
             </h2>
             <div class="space-y-2 leading-relaxed">
@@ -124,12 +124,7 @@ import PixelEdge from "../components/Forest/PixelEdge.astro";
       </div>
     </Surface>
     <div class="relative z-[2] mt-8 sm:mt-12">
-      <PixelEdge
-        variant="hills"
-        bg="transparent"
-        fg="#161a1d"
-        class="h-16 sm:h-24"
-      />
+      <PaintedHills class="h-16 sm:h-24 text-ink" />
     </div>
   </DeepForest>
 </Layout>

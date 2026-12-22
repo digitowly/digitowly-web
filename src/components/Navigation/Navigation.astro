@@ -100,7 +100,7 @@ const isCurrent = (match: string[]) =>
     }
   }
 
-  /* An amber pixel marks the link you're on or pointing at. */
+  /* A small amber dot marks the link you're on or pointing at. */
   .nav-link::before {
     content: "";
     position: absolute;
@@ -109,9 +109,10 @@ const isCurrent = (match: string[]) =>
     width: 6px;
     height: 6px;
     margin-top: -3px;
+    border-radius: 50%;
     background: var(--color-amber);
     opacity: 0;
-    transition: opacity 0.3s steps(2);
+    transition: opacity 0.3s ease;
   }
   .nav-link:hover::before,
   .nav-link:focus-visible::before,

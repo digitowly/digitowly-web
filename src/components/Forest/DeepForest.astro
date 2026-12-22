@@ -1,9 +1,10 @@
 ---
 /**
- * The dark ground everything below the hero sits on: dithered night fog
- * with faint trunks (see deep-forest.ts), drifting slower than the page.
- * It fades in from the top so it meets the hero without a seam, and falls
- * back to a plain dark gradient without JS.
+ * The dark ground everything below the hero sits on: a painted night
+ * forest of fog and distant trunks (see deep-forest.ts), drifting slower
+ * than the page.
+ * It fades in from the top, over the same colour the hero melts into, so
+ * there's no seam. Without JS it's just that plain dark colour.
  */
 
 interface Props {
@@ -31,14 +32,13 @@ const { class: className } = Astro.props;
 
 <style>
   .deep-forest {
-    background: linear-gradient(var(--color-forest), var(--color-ground) 60vh);
+    background: var(--color-ground);
   }
   .df-layers {
     mask-image: linear-gradient(transparent, #000 50vh);
   }
   .df-ground {
     background-repeat: repeat;
-    image-rendering: pixelated;
     opacity: 0;
     transition: opacity 1.4s var(--ease-calm);
     will-change: transform;

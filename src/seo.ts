@@ -47,15 +47,14 @@ export const rhymateApp = {
 };
 
 export const skauzApp = {
-  "@type": "WebApplication",
+  "@type": "SoftwareApplication",
   "@id": `${SITE}/skauz#app`,
   name: "Skauz",
   url: `${SITE}/skauz`,
   description:
     "A map of the wildlife around you: see what's been spotted nearby, look up species and log your own sightings, privately by default.",
   applicationCategory: "ReferenceApplication",
-  operatingSystem: "Web",
-  browserRequirements: "Requires JavaScript",
+  operatingSystem: "Web, iOS, Android",
   image: `${SITE}/og/skauz.jpg`,
   publisher: { "@id": `${SITE}/#organization` },
 };
