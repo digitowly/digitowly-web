@@ -100,24 +100,22 @@ const isCurrent = (match: string[]) =>
     }
   }
 
-  /* A small amber dot marks the link you're on or pointing at. */
-  .nav-link::before {
+  /* A thin underline slides in under the link you're on or pointing at. */
+  .nav-link::after {
     content: "";
     position: absolute;
-    top: 50%;
-    left: -12px;
-    width: 6px;
-    height: 6px;
-    margin-top: -3px;
-    border-radius: 50%;
-    background: var(--color-amber);
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-calm);
   }
-  .nav-link:hover::before,
-  .nav-link:focus-visible::before,
-  .nav-link[aria-current="page"]::before {
-    opacity: 1;
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
   }
 
   @media (prefers-reduced-transparency: reduce) {
