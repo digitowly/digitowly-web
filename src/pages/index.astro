@@ -1,5 +1,6 @@
 ---
 import { rhymateApp, skauzApp } from "../seo";
+
 import Layout from "../layouts/Layout.astro";
 import RhymateIcon from "../components/Rhymate/RhymateIcon.astro";
 import AppStoreBadge from "../components/Rhymate/AppStoreBadge.astro";
@@ -7,53 +8,50 @@ import PhoneFrame from "../components/Rhymate/PhoneFrame.astro";
 import editor from "../assets/rhymate/editor.png";
 import { Image } from "astro:assets";
 import owl from "../assets/skauz/owl.png";
-import ForestScene from "../components/Forest/ForestScene.astro";
+import PaintedScene from "../components/Forest/PaintedScene.astro";
 import DeepForest from "../components/Forest/DeepForest.astro";
 import Fireflies from "../components/Forest/Fireflies.astro";
 import Surface from "../components/Forest/Surface.astro";
-import PixelEdge from "../components/Forest/PixelEdge.astro";
-import PixelArt from "../components/Forest/PixelArt.astro";
+import PaintedHills from "../components/Forest/PaintedHills.astro";
 import Botanical from "../components/Forest/Botanical.astro";
-import PixelGlow from "../components/Forest/PixelGlow.astro";
-import PixelTreeline from "../components/Forest/PixelTreeline.astro";
-import {
-  mailOwlUp,
-  mailOwlDown,
-  mailOwlPalette,
-} from "../components/Forest/sprites";
+import MailOwl from "../components/Forest/MailOwl.astro";
+import Glow from "../components/Forest/Glow.astro";
+import PaintedTreeline from "../components/Forest/PaintedTreeline.astro";
 
-const services = [
-  {
-    title: "Websites",
-    body: "Fast, responsive and accessible websites that feel at home on phones, tablets and desktops alike.",
-  },
-  {
-    title: "Apps",
-    body: "Native mobile apps and PWAs that are a joy to use — smooth, clean and dependable everywhere.",
-  },
-];
+/** Skauz's early build. */
+const SKAUZ_URL = "https://skauz.com";
 
-const values = [
-  { word: "Care", note: "Every detail considered, nothing rushed." },
-  { word: "Proven tech", note: "Solid foundations that last." },
-  { word: "User focus", note: "Built for the people who use it." },
+/** How the studio works, shown as short notes under "The studio". */
+const principles = [
   {
-    word: "Privacy",
-    note: "No trackers. We don’t even know you’re here.",
+    title: "Private by default",
+    body: "No trackers, no ads. Your data stays yours, here and in the apps.",
     href: "/privacy",
+  },
+  {
+    title: "Made to last",
+    body: "Plain, sturdy tech we can keep running and improving for years.",
+  },
+  {
+    title: "Finished, not just done",
+    body: "The empty states and error messages get as much care as the big moments.",
+  },
+  {
+    title: "Built for people",
+    body: "Every project starts with someone who needed it. Usually us.",
   },
 ];
 ---
 
 <Layout
-  title="digitowly — independent studio for websites & apps"
-  description="digitowly is a small independent studio in Cologne. We build fast, accessible websites and calm, private apps like Rhymate and Skauz."
+  title="digitowly — a small studio and its projects"
+  description="digitowly is a small independent studio and the home of its projects: Skauz, a map of the wildlife around you, and Rhymate, a songwriting app for iPhone, iPad and Mac."
   tone="forest"
   schema={[rhymateApp, skauzApp]}
 >
   <!-- Hero -->
-  <section class="relative flex min-h-svh flex-col justify-end overflow-clip bg-forest text-cream">
-    <ForestScene class="absolute inset-0" />
+  <section class="relative flex min-h-svh flex-col justify-end overflow-clip bg-ground text-cream">
+    <PaintedScene class="absolute inset-0" />
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-forest/70 to-forest/0"
@@ -84,19 +82,19 @@ const values = [
         style="animation-delay: 480ms"
       >
         <p class="max-w-md text-cream/80">
-          A small, independent studio. Built with care, proven tech and user
-          focus.
+          A small, independent studio, and the home of its projects: Skauz,
+          Rhymate and whatever grows next.
         </p>
         <a
-          href="#contact"
+          href="#projects"
           class="group inline-flex items-center gap-3 font-medium text-cream transition-colors duration-500 hover:text-amber"
         >
-          Start a conversation
+          See the projects
           <span
             aria-hidden="true"
-            class="inline-block transition-transform duration-500 ease-calm group-hover:translate-x-1.5"
+            class="inline-block transition-transform duration-500 ease-calm group-hover:translate-y-1"
           >
-            →
+            ↓
           </span>
         </a>
       </div>
@@ -104,61 +102,94 @@ const values = [
   </section>
 
   <DeepForest class="[--bot-scale:0.6] sm:[--bot-scale:0.8] lg:[--bot-scale:1]">
-    <!-- Skauz: main project -->
-    <section class="relative text-cream">
-      <div class="gutter relative grid items-center gap-14 pt-24 pb-12 sm:pt-36 sm:pb-20 lg:grid-cols-[1.4fr_1fr]">
-        <div class="relative z-[1]">
-          <p class="pixel text-pixel text-sage">Main project · in progress</p>
-          <h2 class="display mt-10 text-giant">Skauz</h2>
-          <p class="serif-accent mt-4 text-big text-amber">
+    <!-- Projects -->
+    <header
+      id="projects"
+      class="gutter relative scroll-mt-24 pt-24 text-cream sm:pt-36"
+    >
+      <p class="eyebrow text-sage">Projects</p>
+      <h2 class="display mt-6 max-w-3xl text-big text-balance">
+        Things we’re growing{" "}
+        <span class="serif-accent tracking-normal text-sage">
+          in the woods.
+        </span>
+      </h2>
+    </header>
+
+    <!-- Skauz: a card like Rhymate's, mirrored (text left, owl right) -->
+    <Surface class="deep-slab">
+      <div class="group relative grid items-center md:grid-cols-[1.1fr_1fr]">
+        <div class="p-6 pb-2 sm:p-10 md:py-16 md:pr-4 md:pl-14 lg:pl-16">
+          <p class="eyebrow text-sage">In progress</p>
+          <h3 class="display mt-8 text-huge text-cream">Skauz</h3>
+          <p class="serif-accent mt-5 text-2xl text-amber sm:text-3xl">
             for everyone who stops to look.
           </p>
-          <p class="mt-8 max-w-lg text-lg leading-relaxed text-cream/80">
-            A map of the wildlife around you. Find out what’s been spotted
-            nearby, look up species and log your own sightings. Private by
-            default, because some owls prefer not to be famous.
+          <p class="mt-6 max-w-md text-lg leading-relaxed text-cream/70">
+            A map of the wildlife around you. See what’s been spotted nearby,
+            look up species and log your own sightings. Private by default,
+            because some owls prefer not to be famous.
           </p>
-          <a
-            href="/skauz"
-            class="group mt-10 inline-flex items-center gap-3 rounded-full bg-amber px-7 py-4 font-medium text-forest transition-colors duration-500 hover:bg-cream"
-          >
-            Meet Skauz
-            <span
-              aria-hidden="true"
-              class="transition-transform duration-500 ease-calm group-hover:translate-x-1"
+          <p class="eyebrow mt-8 text-cream/45">Web · iOS · Android</p>
+          <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <a
+              href={SKAUZ_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group/build relative z-10 inline-flex items-center gap-3 rounded-full bg-amber px-7 py-4 font-medium text-forest transition-colors duration-500 hover:bg-cream"
             >
-              →
-            </span>
-          </a>
+              Peek at the early build
+              <span
+                aria-hidden="true"
+                class="transition-transform duration-500 ease-calm group-hover/build:translate-x-0.5 group-hover/build:-translate-y-0.5"
+              >
+                ↗
+              </span>
+            </a>
+            <!-- Stretched link: the whole card opens the Skauz page. -->
+            <a
+              href="/skauz"
+              class="inline-flex items-center gap-3 font-medium text-amber after:absolute after:inset-0"
+            >
+              Take a look
+              <span
+                aria-hidden="true"
+                class="transition-transform duration-500 ease-calm group-hover:translate-x-1.5"
+              >
+                →
+              </span>
+            </a>
+          </div>
         </div>
-        <div class="relative flex justify-center lg:justify-end">
+        <div class="relative h-80 overflow-clip sm:h-[26rem] md:h-[34rem]">
+          <Glow
+            ramp={["#0f2a22", "#10392c", "#0f4a38", "#0c5f47", "#0b7a5a"]}
+            class="absolute top-1/2 left-1/2 w-[32rem] -translate-x-1/2 -translate-y-1/2 sm:w-[38rem]"
+          />
           <Botanical
             kind="broad"
             seed={5}
-            size={780}
-            angle={-148}
-            dissolve={0.6}
-            class="absolute top-[92%] left-[calc(100%+1.5rem)] sm:left-[calc(100%+3rem)]"
+            size={620}
+            angle={-128}
+            class="absolute top-[92%] left-[70%]"
           />
           <Image
             src={owl}
             alt="The Skauz owl: a forest-green owl with amber eyes in front of pine trees"
             widths={[240, 400, 640]}
-            sizes="(min-width: 1024px) 24rem, 60vw"
-            class="relative w-56 drop-shadow-[0_30px_40px_rgb(0_0_0/0.35)] sm:w-72 lg:w-96"
+            sizes="(min-width: 768px) 20rem, 60vw"
+            class="absolute top-1/2 left-1/2 w-56 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_30px_40px_rgb(0_0_0/0.35)] transition-transform duration-700 ease-calm group-hover:-translate-y-[54%] sm:w-72 lg:w-80"
           />
         </div>
       </div>
-    </section>
+    </Surface>
 
     <!-- Apps: a dark showcase, the phone lit by a dithered glow -->
-    <Surface id="projects" class="deep-slab">
+    <Surface class="deep-slab">
       <div class="group relative grid items-center md:grid-cols-[1fr_1.1fr]">
         <div class="relative order-2 h-80 overflow-clip sm:h-[26rem] md:order-1 md:h-[34rem]">
-          <PixelGlow
+          <Glow
             ramp={["#0f2a24", "#123a31", "#155046", "#1a6a5a", "#238a72"]}
-            cols={56}
-            rows={56}
             class="absolute top-1/2 left-1/2 w-[34rem] -translate-x-1/2 -translate-y-[38%] sm:w-[40rem]"
           />
           <Botanical
@@ -166,7 +197,6 @@ const values = [
             seed={6}
             size={520}
             angle={-62}
-            dissolve={0.6}
             class="absolute top-[96%] left-[18%]"
           />
           <PhoneFrame
@@ -176,10 +206,10 @@ const values = [
           />
         </div>
         <div class="order-1 p-6 pb-2 sm:p-10 md:order-2 md:py-16 md:pr-14 md:pl-4 lg:pr-16">
-          <p class="pixel text-pixel text-sage">Out now · App Store</p>
+          <p class="eyebrow text-sage">Out now · App Store</p>
           <div class="mt-8 flex items-center gap-5">
             <RhymateIcon size={64} class="shrink-0 rounded-[22%]" />
-            <h2 class="display text-huge text-cream">Rhymate</h2>
+            <h3 class="display text-huge text-cream">Rhymate</h3>
           </div>
           <p class="serif-accent mt-5 text-2xl text-[#91ffe2] sm:text-3xl">
             for when the second verse won’t come.
@@ -188,7 +218,7 @@ const values = [
             A songwriting app for lyrics, chords and finding a rhyme at 2am. It
             opens right where you left off.
           </p>
-          <p class="pixel mt-8 text-pixel text-cream/45">iPhone · iPad · Mac</p>
+          <p class="eyebrow mt-8 text-cream/45">iPhone · iPad · Mac</p>
           <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
             <AppStoreBadge variant="white" />
             <!-- Stretched link: the whole card opens the Rhymate page. -->
@@ -209,55 +239,54 @@ const values = [
       </div>
     </Surface>
 
-    <!-- What we build -->
-    <Surface class="deep-slab p-6 pb-14 text-cream sm:p-10 sm:pb-20 lg:p-14 lg:pb-24">
+    <!-- The studio -->
+    <Surface class="deep-slab p-6 text-cream sm:p-10 lg:p-14">
       <Botanical
         slot="decor"
         kind="frond"
         seed={2}
         size={900}
         angle={-28}
-        dissolve={0.6}
         class="absolute top-[62%] left-0"
       />
-      <p class="pixel mb-10 text-pixel text-sage">We build &amp; value</p>
-      <ul class="grid gap-14 md:grid-cols-2 md:gap-10">
-        {services.map(({ title, body }) => (
-          <li class="border-t border-cream/15 pt-6">
-            <h2 class="display text-huge">{title}</h2>
-            <p class="mt-6 max-w-sm text-lg leading-relaxed text-cream/70">
-              {body}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </Surface>
-
-    <!-- Values -->
-    <Surface class="deep-slab px-6 py-10 text-cream sm:px-10 sm:py-14 lg:px-14">
-      <h2 class="sr-only">What we value</h2>
-      <ul class="relative flex flex-col">
-        {values.map(({ word, note, href }) => (
-          <li class="flex flex-col gap-3 border-t border-cream/15 py-8 sm:flex-row sm:items-baseline sm:justify-between">
-            {href ? (
-              <a
-                href={href}
-                class="group display inline-flex items-baseline gap-3 text-big"
-              >
-                {word}
-                <span
-                  aria-hidden="true"
-                  class="text-[0.5em] transition-transform duration-500 ease-calm group-hover:translate-x-1.5"
-                >
-                  →
-                </span>
-              </a>
-            ) : (
-              <span class="display text-big">{word}</span>
-            )}
-            <span class="serif-accent text-2xl text-cream/65 sm:text-3xl">
-              {note}
+      <div class="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <div>
+          <p class="eyebrow text-sage">The studio</p>
+          <h2 class="display mt-6 text-big text-balance">
+            Small on purpose,{" "}
+            <span class="serif-accent tracking-normal text-sage">
+              and in no hurry.
             </span>
+          </h2>
+        </div>
+        <p class="max-w-xl text-lg leading-relaxed text-cream/75 lg:pt-12">
+          digitowly is a tiny independent studio. This is where our projects
+          live: apps we wanted to exist, built slowly and looked after for the
+          long run.
+        </p>
+      </div>
+      <ul class="mt-14 grid gap-x-10 gap-y-10 border-t border-cream/15 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+        {principles.map(({ title, body, href }) => (
+          <li>
+            <h3 class="display text-2xl">
+              {href ? (
+                <a
+                  href={href}
+                  class="group inline-flex items-baseline gap-2 transition-colors duration-500 hover:text-amber"
+                >
+                  {title}
+                  <span
+                    aria-hidden="true"
+                    class="text-[0.7em] transition-transform duration-500 ease-calm group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </a>
+              ) : (
+                title
+              )}
+            </h3>
+            <p class="mt-3 leading-relaxed text-cream/65">{body}</p>
           </li>
         ))}
       </ul>
@@ -266,13 +295,13 @@ const values = [
     <!-- Contact -->
     <Surface
       id="contact"
-      class="bg-moss px-6 pt-14 pb-16 text-paper sm:px-10 sm:pt-20 sm:pb-24 lg:px-14"
+      class="bg-[#18302a] px-6 pt-14 pb-16 text-paper sm:px-10 sm:pt-20 sm:pb-24 lg:px-14"
     >
       <div
         slot="decor"
-        class="absolute inset-x-3 bottom-[calc(100%-1px)] sm:inset-x-4"
+        class="absolute inset-x-6 bottom-[calc(100%-1px)] sm:inset-x-9"
       >
-        <PixelTreeline class="h-16 text-moss sm:h-24" />
+        <PaintedTreeline class="h-16 text-[#18302a] sm:h-24" />
       </div>
       <Botanical
         slot="decor"
@@ -280,33 +309,21 @@ const values = [
         seed={9}
         size={560}
         angle={68}
-        dissolve={0.55}
         class="absolute top-[78%] left-[10%]"
       />
       <Fireflies count={6} seed={8} />
-      <p class="pixel relative text-pixel text-sage">Contact</p>
+      <p class="eyebrow relative text-sage">Say hello</p>
       <div class="relative mt-8 flex items-end justify-between gap-6">
         <h2 class="display text-giant">
           Let’s <span class="serif-accent tracking-normal text-sage">talk</span>
           .
         </h2>
-        <div class="mail-owl relative mb-[0.2em] w-24 shrink-0 sm:w-40 lg:w-56">
-          <PixelArt
-            rows={mailOwlUp}
-            palette={mailOwlPalette}
-            title="The digitowly owl flying in with a letter"
-            class="flap-up block w-full"
-          />
-          <PixelArt
-            rows={mailOwlDown}
-            palette={mailOwlPalette}
-            class="flap-down absolute inset-0 w-full"
-          />
-        </div>
+        <MailOwl class="mb-[0.2em] w-32 shrink-0 sm:w-48 lg:w-64" />
       </div>
       <div class="relative mt-14 flex flex-col gap-4 border-t border-paper/20 pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p class="max-w-md text-lg text-paper/75">
-          Have a project, an idea or just a question? Drop us a line.
+          Feedback on one of the apps, an idea, or just a hello. We read
+          everything, and a real human answers.
         </p>
         <a
           href="mailto:info@digitowly.com"
@@ -318,12 +335,7 @@ const values = [
     </Surface>
 
     <div class="relative z-[2]">
-      <PixelEdge
-        variant="hills"
-        bg="transparent"
-        fg="#161a1d"
-        class="h-16 sm:h-24"
-      />
+      <PaintedHills class="h-16 sm:h-24 text-ink" />
     </div>
   </DeepForest>
 </Layout>

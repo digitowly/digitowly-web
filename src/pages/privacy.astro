@@ -4,7 +4,7 @@ import PolicySection from "../components/Privacy/PolicySection.astro";
 import DeepForest from "../components/Forest/DeepForest.astro";
 import Surface from "../components/Forest/Surface.astro";
 import Botanical from "../components/Forest/Botanical.astro";
-import PixelEdge from "../components/Forest/PixelEdge.astro";
+import PaintedHills from "../components/Forest/PaintedHills.astro";
 
 const lastUpdated = "November 2026";
 
@@ -62,10 +62,9 @@ const principles = [
         seed={5}
         size={700}
         angle={-150}
-        dissolve={0.58}
         class="absolute top-[78%] left-[calc(100%+2rem)] hidden sm:block"
       />
-      <p class="pixel rise relative text-pixel text-sage">Privacy</p>
+      <p class="eyebrow rise relative text-sage">Privacy</p>
       <h1
         class="display rise relative mt-6 max-w-4xl text-huge text-balance"
         style="animation-delay: 120ms"
@@ -86,7 +85,7 @@ const principles = [
 
     <!-- Short version -->
     <Surface class="deep-slab px-6 py-10 sm:px-10 sm:py-14 lg:px-14">
-      <h2 class="pixel text-pixel text-sage">The short version</h2>
+      <h2 class="eyebrow text-sage">The short version</h2>
       <ul class="mt-8">
         {shortVersion.map(({ claim, aside }) => (
           <li class="flex flex-col gap-2 border-t border-cream/15 py-7 sm:flex-row sm:items-baseline sm:justify-between sm:gap-10">
@@ -101,7 +100,7 @@ const principles = [
 
     <!-- Our approach -->
     <Surface class="deep-slab p-6 sm:p-10 lg:p-14">
-      <p class="pixel text-pixel text-sage">Our approach, in general</p>
+      <p class="eyebrow text-sage">Our approach, in general</p>
       <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
         <h2 class="display text-big text-balance">
           Privacy is part of{" "}
@@ -137,8 +136,8 @@ const principles = [
         <span class="serif-accent tracking-normal text-sage">in practice.</span>
       </h3>
       <div class="mt-8 grid gap-6 lg:grid-cols-2">
-        <article class="pixel-frame flex flex-col bg-[#14291f] p-7 sm:p-10">
-          <p class="pixel text-pixel text-sage">Skauz</p>
+        <article class="flex flex-col rounded-[1.5rem] bg-[#14291f] p-7 sm:p-10">
+          <p class="eyebrow text-sage">Skauz</p>
           <h4 class="display mt-4 text-3xl text-balance sm:text-4xl">
             Needs a little.{" "}
             <span class="serif-accent tracking-normal text-cream/70">
@@ -170,8 +169,8 @@ const principles = [
           </p>
         </article>
 
-        <article class="pixel-frame flex flex-col bg-[#0f2a24] p-7 sm:p-10">
-          <p class="pixel text-pixel text-[#91ffe2]/80">Rhymate</p>
+        <article class="flex flex-col rounded-[1.5rem] bg-[#0f2a24] p-7 sm:p-10">
+          <p class="eyebrow text-[#91ffe2]/80">Rhymate</p>
           <h4 class="display mt-4 text-3xl text-balance sm:text-4xl">
             Needs almost nothing.{" "}
             <span class="serif-accent tracking-normal text-[#91ffe2]">
@@ -323,12 +322,7 @@ const principles = [
     </Surface>
 
     <div class="relative z-[2] mt-8 sm:mt-12">
-      <PixelEdge
-        variant="hills"
-        bg="transparent"
-        fg="#161a1d"
-        class="h-16 sm:h-24"
-      />
+      <PaintedHills class="h-16 sm:h-24 text-ink" />
     </div>
   </DeepForest>
 </Layout>

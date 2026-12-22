@@ -1,0 +1,373 @@
+---
+/**
+ * The digitowly mail owl: flat shapes with soft shading so it reads as a
+ * little rounded figure. A big wavy green wing and a second one behind the
+ * head, the logo's wide navy brow, a white body with a green back, a yellow
+ * letter at its beak and a grey one hanging from its feet.
+ *
+ * The flight follows what a wingbeat looks like from the side:
+ * - A wing beats up and down through the horizontal, so in profile it
+ *   doesn't rotate like a clock hand: it's tall above the back at the top,
+ *   shrinks to a sliver as it passes horizontal (pointing at you), and
+ *   reappears below the body at the bottom, showing its paler underside.
+ *   That's done by scaling the wing vertically through the shoulder.
+ * - The outer flight feathers hinge at the wrist and lag behind: straight
+ *   on the downstroke, folded back on the upstroke.
+ * - The far wing beats in step and disappears behind the head when down.
+ * - It flies in bursts: three beats, then a glide on spread wings (seen
+ *   end-on, so short) while it sinks a little.
+ * - The body rises on the downstroke and tilts; the tail and the hanging
+ *   letter react a moment later.
+ *
+ * The keyframes are generated below from a few poses, so the timing is
+ * easy to tune in one place.
+ */
+interface Props {
+  class?: string;
+  /** Accessible name. */
+  title?: string;
+}
+
+const {
+  class: className,
+  title = "The digitowly owl flying in with a letter",
+} = Astro.props;
+
+/** One flight cycle: BEATS wingbeats, then a glide. */
+const CYCLE = 2.4; // seconds
+const BEATS = 3;
+const BEAT = 0.24; // share of the cycle per wingbeat
+const GLIDE_START = BEATS * BEAT;
+
+/**
+ * Poses within one wingbeat (t from 0 to 1; the downstroke is the first
+ * ~45%, the upstroke the rest):
+ * - span: the near wing's vertical extent; 1 is fully up, 0 edge-on,
+ *   negative is below the body.
+ * - tilt: a small forward/back sweep of the wing, in degrees.
+ * - hand: the flight feathers' bend at the wrist, in degrees (lags).
+ * - far: the far wing's span.
+ * - y: body height (% of its size, negative is up); pitch: body tilt.
+ */
+interface Pose {
+  t: number;
+  span: number;
+  tilt: number;
+  hand: number;
+  far: number;
+  y: number;
+  pitch: number;
+}
+const beat: Pose[] = [
+  { t: 0, span: 1, tilt: 0, hand: 4, far: 1, y: 1.5, pitch: 1.2 },
+  { t: 0.12, span: 0.8, tilt: -4, hand: 12, far: 0.8, y: 1.2, pitch: 0.8 },
+  { t: 0.24, span: 0.2, tilt: -8, hand: 10, far: 0.2, y: 0, pitch: 0 },
+  { t: 0.36, span: -0.55, tilt: -10, hand: 2, far: -0.5, y: -1.6, pitch: -1 },
+  { t: 0.46, span: -0.8, tilt: -8, hand: -6, far: -0.75, y: -2.6, pitch: -1.6 },
+  { t: 0.6, span: -0.45, tilt: -2, hand: -22, far: -0.45, y: -2.2, pitch: -1 },
+  { t: 0.74, span: 0.15, tilt: 4, hand: -28, far: 0.15, y: -0.6, pitch: 0 },
+  { t: 0.88, span: 0.75, tilt: 4, hand: -10, far: 0.75, y: 0.8, pitch: 0.8 },
+];
+/** Gliding: wings spread out to the sides, so seen short, body sinking. */
+const glide: Pose[] = [
+  {
+    t: GLIDE_START + 0.07,
+    span: 0.34,
+    tilt: 2,
+    hand: 0,
+    far: 0.3,
+    y: 2.4,
+    pitch: -0.6,
+  },
+  { t: 0.95, span: 0.3, tilt: 2, hand: -2, far: 0.28, y: 3.4, pitch: -1 },
+];
+
+const frames: Pose[] = [];
+for (let b = 0; b < BEATS; b++) {
+  for (const p of beat) frames.push({ ...p, t: (b + p.t) * BEAT });
+}
+frames.push({ ...beat[0], t: GLIDE_START });
+frames.push(...glide);
+frames.push({ ...beat[0], t: 1 });
+
+const pct = (t: number) => `${(t * 100).toFixed(2)}%`;
+const keyframes = (name: string, decl: (p: Pose) => string) =>
+  `@keyframes ${name}{${frames.map((f) => `${pct(f.t)}{${decl(f)}}`).join("")}}`;
+const n = (v: number) => +v.toFixed(3);
+
+const css = [
+  keyframes(
+    "owl-arm",
+    (p) => `transform:rotate(${p.tilt}deg) scale(1,${n(p.span)})`,
+  ),
+  keyframes("owl-hand", (p) => `transform:rotate(${p.hand}deg)`),
+  // The paler underside shows once the wing is below the body.
+  keyframes(
+    "owl-under",
+    (p) => `opacity:${n(Math.min(1, Math.max(0, -p.span * 1.4)))}`,
+  ),
+  keyframes("owl-far", (p) => `transform:scale(1,${n(p.far)})`),
+  keyframes(
+    "owl-lift",
+    (p) => `transform:translateY(${p.y}%) rotate(${p.pitch}deg)`,
+  ),
+  keyframes("owl-tail", (p) => `transform:rotate(${n(-p.pitch * 2.5)}deg)`),
+  keyframes("owl-parcel", (p) => `transform:rotate(${n(p.y * 2.2)}deg)`),
+  keyframes("owl-shadow", (p) => `transform:scale(${n(1 + p.y * 0.03)})`),
+].join("");
+---
+
+<div
+  role="img"
+  aria-label={title}
+  class:list={["owl-drift relative", className]}
+  style={`--cycle: ${CYCLE}s`}
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="30 40 930 840"
+    aria-hidden="true"
+    class="owl-body block w-full overflow-visible"
+  >
+    <defs>
+      <linearGradient id="owl-wing" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#6cf28c" />
+        <stop offset="0.55" stop-color="#31db5b" />
+        <stop offset="1" stop-color="#1fae48" />
+      </linearGradient>
+      <linearGradient id="owl-hand" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7af497" />
+        <stop offset="0.6" stop-color="#3ae063" />
+        <stop offset="1" stop-color="#25b84f" />
+      </linearGradient>
+      <linearGradient id="owl-wing-back" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2cc653" />
+        <stop offset="1" stop-color="#178a39" />
+      </linearGradient>
+      <radialGradient id="owl-white" cx="0.68" cy="0.3" r="0.8">
+        <stop offset="0" stop-color="#ffffff" />
+        <stop offset="0.6" stop-color="#f3f6f2" />
+        <stop offset="1" stop-color="#cfd9d3" />
+      </radialGradient>
+      <linearGradient id="owl-back" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4de775" />
+        <stop offset="1" stop-color="#1c9f42" />
+      </linearGradient>
+      <linearGradient id="owl-brow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3a3d52" />
+        <stop offset="1" stop-color="#1f2130" />
+      </linearGradient>
+      <linearGradient id="owl-letter" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff0b0" />
+        <stop offset="1" stop-color="#f6d777" />
+      </linearGradient>
+      <radialGradient id="owl-shadow">
+        <stop offset="0" stop-color="#000" stop-opacity="0.35" />
+        <stop offset="1" stop-color="#000" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Soft shadow far below, so it reads as up in the air -->
+    <ellipse
+      class="owl-shadow"
+      cx="600"
+      cy="868"
+      rx="230"
+      ry="18"
+      fill="url(#owl-shadow)"
+    />
+
+    <!-- The far wing, behind the head -->
+    <g class="owl-far">
+      <path
+        d="M640 292C700 284 762 300 792 290C822 250 878 180 886 132C880 108 700 86 572 88C560 102 640 150 656 166C604 176 570 190 578 206C586 226 642 246 640 268Z"
+        fill="url(#owl-wing-back)"
+      />
+    </g>
+
+    <!-- Tail -->
+    <g class="owl-tail">
+      <path d="M260 523L390 487L432 540L440 592Z" fill="#282a38" />
+      <path d="M260 523L390 487L408 510Z" fill="#3a3d52" />
+    </g>
+
+    <!-- Legs, and the grey letter swinging from the feet -->
+    <rect x="532" y="585" width="14" height="50" rx="4" fill="#282a38" />
+    <rect x="558" y="591" width="14" height="44" rx="4" fill="#282a38" />
+    <g class="owl-parcel">
+      <path
+        d="M518 632L552 632L547 656ZM548 632L582 632L566 656Z"
+        fill="#282a38"
+      />
+      <path d="M385 722L552 650L614 738L437 826Z" fill="#e3e5e8" />
+      <path d="M385 722L507 748L552 650Z" fill="#f7f7f8" />
+      <path d="M437 826L614 738L607 726L433 812Z" fill="#c9ccd2" />
+    </g>
+
+    <!-- Body: white and round, with the green back over its upper left -->
+    <path
+      d="M430 582C470 622 562 640 702 600C822 562 872 480 886 412C892 352 862 318 800 302C720 290 640 300 620 340C602 380 640 440 622 470C560 482 470 520 430 582Z"
+      fill="url(#owl-white)"
+    />
+    <path
+      d="M450 596C520 622 620 626 712 594C640 612 540 612 450 596Z"
+      fill="#b9c6bf"
+      opacity="0.6"
+    />
+    <path
+      d="M432 582C398 520 420 440 482 396C540 360 602 380 620 340C640 400 620 448 626 466C560 482 470 520 432 582Z"
+      fill="url(#owl-back)"
+    />
+
+    <!-- The near wing: inner wing at the shoulder, flight feathers at the
+         wrist. The two overlap around the wrist so the joint never opens.
+         The .owl-under copies are the paler underside, faded in once the
+         wing has flipped below the body. -->
+    <g class="owl-arm">
+      <g class="owl-hand">
+        <path
+          d="M436 262C388 168 300 92 214 68C160 56 92 68 42 88C102 120 232 150 246 180C252 206 186 220 188 240C196 270 302 286 338 300C352 322 370 330 392 322C410 300 426 282 436 262Z"
+          fill="url(#owl-hand)"
+        />
+        <path
+          d="M414 226C380 166 310 106 226 80"
+          fill="none"
+          stroke="#c2f9cf"
+          stroke-width="7"
+          stroke-linecap="round"
+          opacity="0.5"
+        />
+        <path
+          class="owl-under"
+          d="M436 262C388 168 300 92 214 68C160 56 92 68 42 88C102 120 232 150 246 180C252 206 186 220 188 240C196 270 302 286 338 300C352 322 370 330 392 322C410 300 426 282 436 262Z"
+          fill="#a6ecb8"
+        />
+      </g>
+      <path
+        d="M604 440C566 360 500 290 430 236L392 262C370 300 330 332 298 356C320 376 420 382 472 396C520 404 572 420 604 440Z"
+        fill="url(#owl-wing)"
+      />
+      <path
+        d="M338 330C420 346 510 372 586 420"
+        fill="none"
+        stroke="#1fae48"
+        stroke-width="9"
+        stroke-linecap="round"
+        opacity="0.4"
+      />
+      <path
+        d="M440 246C500 296 556 356 596 424"
+        fill="none"
+        stroke="#b6f7c4"
+        stroke-width="7"
+        stroke-linecap="round"
+        opacity="0.5"
+      />
+      <path
+        class="owl-under"
+        d="M604 440C566 360 500 290 430 236L392 262C370 300 330 332 298 356C320 376 420 382 472 396C520 404 572 420 604 440Z"
+        fill="#93e4a7"
+      />
+    </g>
+
+    <!-- Brow: the logo's wide navy V -->
+    <path
+      d="M540 280C652 292 800 292 950 280C902 340 852 370 792 396L784 398C704 370 622 344 540 280Z"
+      fill="url(#owl-brow)"
+    />
+
+    <!-- Eyes with a little shine, and the beak -->
+    <circle cx="695" cy="398" r="42" fill="#282a38" />
+    <circle cx="842" cy="396" r="36" fill="#282a38" />
+    <circle cx="681" cy="384" r="9" fill="#ffffff" opacity="0.85" />
+    <circle cx="830" cy="384" r="7.5" fill="#ffffff" opacity="0.85" />
+    <path d="M766 424L806 424L786 446Z" fill="#282a38" />
+
+    <!-- The yellow letter at its beak -->
+    <rect
+      x="732"
+      y="433"
+      width="170"
+      height="102"
+      rx="4"
+      fill="url(#owl-letter)"
+    />
+    <path d="M732 433L817 500L902 433Z" fill="#fff6d0" />
+    <path d="M736 531L898 531L898 535L736 535Z" fill="#e2bd57" opacity="0.7" />
+  </svg>
+</div>
+
+<Fragment set:html={`<style>${css}</style>`} />
+
+<style>
+  .owl-drift {
+    animation: owl-drift calc(var(--cycle) * 2.3) ease-in-out infinite;
+  }
+  .owl-body,
+  .owl-body :is(.owl-arm, .owl-hand, .owl-far, .owl-tail, .owl-parcel) {
+    animation-duration: var(--cycle);
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  .owl-body :is(.owl-arm, .owl-hand, .owl-far, .owl-tail, .owl-parcel) {
+    transform-box: view-box;
+  }
+  .owl-body {
+    animation-name: owl-lift;
+    transform-origin: 60% 55%;
+  }
+  .owl-arm {
+    animation-name: owl-arm;
+    transform-origin: 604px 432px;
+  }
+  /* The wrist sits where the inner wing meets the flight feathers. */
+  .owl-hand {
+    animation-name: owl-hand;
+    transform-origin: 414px 270px;
+  }
+  .owl-under {
+    opacity: 0;
+    animation: owl-under var(--cycle) ease-in-out infinite;
+  }
+  .owl-far {
+    animation-name: owl-far;
+    transform-origin: 640px 296px;
+    animation-delay: 0.02s;
+  }
+  .owl-tail {
+    animation-name: owl-tail;
+    transform-origin: 432px 548px;
+    animation-delay: 0.08s;
+  }
+  .owl-parcel {
+    animation-name: owl-parcel;
+    transform-origin: 552px 632px;
+    animation-delay: 0.16s;
+  }
+  .owl-shadow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: owl-shadow var(--cycle) ease-in-out infinite;
+  }
+  /* A slow wander on top of the flight. */
+  @keyframes owl-drift {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    35% {
+      transform: translate(-2.5%, -3%);
+    }
+    70% {
+      transform: translate(2%, 1%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .owl-drift,
+    .owl-body,
+    .owl-body * {
+      animation: none !important;
+    }
+  }
+</style>

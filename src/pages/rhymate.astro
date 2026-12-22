@@ -2,7 +2,7 @@
 import { rhymateApp } from "../seo";
 import AppStoreBadge from "../components/Rhymate/AppStoreBadge.astro";
 import { RHYMATE_APP_STORE_URL } from "../components/Rhymate/links";
-import PixelGlow from "../components/Forest/PixelGlow.astro";
+import Glow from "../components/Forest/Glow.astro";
 import Layout from "../layouts/Layout.astro";
 import RhymateIcon from "../components/Rhymate/RhymateIcon.astro";
 import PhoneFrame from "../components/Rhymate/PhoneFrame.astro";
@@ -106,7 +106,7 @@ const gallery = [
 >
   <!-- Hero -->
   <section class="relative overflow-hidden bg-mint text-pine">
-    <PixelGlow
+    <Glow
       ramp={["#b9f3dd", "#adf5de", "#a0f8df", "#91ffe2"]}
       class="pointer-events-none absolute -bottom-[30vw] -left-[20vw] size-[70vw]"
     />
@@ -177,7 +177,7 @@ const gallery = [
 
   <!-- Features -->
   <section class="gutter bg-paper py-24 sm:py-36">
-    <p class="pixel mb-10 text-pixel text-teal">What it does</p>
+    <p class="eyebrow mb-10 text-teal">What it does</p>
     <h2 class="display max-w-5xl text-huge">
       A handful of tools.{" "}
       <span class="serif-accent tracking-normal text-teal">
@@ -236,7 +236,7 @@ const gallery = [
   <section class="gutter bg-pine py-24 text-mint sm:py-36">
     <div class="grid items-center gap-16 lg:grid-cols-[1.6fr_1fr]">
       <div>
-        <p class="pixel text-pixel text-mint/70">Lyrics &amp; chords</p>
+        <p class="eyebrow text-mint/70">Lyrics &amp; chords</p>
         <figure class="mt-10">
           <div
             class="serif-accent space-y-6 text-[clamp(1.85rem,4vw,3.75rem)] leading-none sm:space-y-8"
@@ -275,7 +275,7 @@ const gallery = [
   <section class="gutter bg-paper py-24 sm:py-32">
     <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p class="pixel text-pixel text-teal">
+        <p class="eyebrow text-teal">
           New in {latest.version} · {latest.date}
         </p>
         <h2 class="display mt-6 max-w-3xl text-big text-balance">

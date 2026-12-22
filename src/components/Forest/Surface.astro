@@ -1,6 +1,6 @@
 ---
 /**
- * A content slab in the deep forest: a surface with stepped pixel corners.
+ * A content slab in the deep forest: a calm, rounded surface.
  * Anything in the `decor` slot is positioned against the slab but drawn
  * behind it, so plants can tuck under its edges (or show blurred through a
  * glass slab) without ever covering the content.
@@ -20,7 +20,12 @@ const { id, class: className } = Astro.props;
 >
   <div class="relative">
     <slot name="decor" />
-    <div class:list={["pixel-frame relative z-[1] overflow-clip", className]}>
+    <div
+      class:list={[
+        "relative z-[1] overflow-clip rounded-[1.5rem] sm:rounded-[2rem]",
+        className,
+      ]}
+    >
       <slot />
     </div>
   </div>

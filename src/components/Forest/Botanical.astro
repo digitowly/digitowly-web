@@ -1,39 +1,36 @@
 ---
 /**
- * A flat vector plant whose tip breaks up into pixels. See botanicals.ts.
- * It renders at its design size (one viewBox unit = one px) times
- * `--bot-scale`, so pixel cells stay the same size as the backdrop's.
+ * A plant painted in the gouache style of the hero: its shapes come from
+ * botanicals.ts, lit with a gradient from blue-green shadow to yellow-green
+ * where the light (upper right) hits, and run through an SVG filter that
+ * roughens the edges and adds brush streaks.
  *
- * The element is shifted so the plant's base sits at its top-left corner:
- * position it with `left-*` / `top-*` to say where the stem starts.
+ * It renders at its design size (one viewBox unit = one px) times
+ * `--bot-scale`. The element is shifted so the plant's base sits at its
+ * top-left corner: position it with `left-*` / `top-*` to say where the
+ * stem starts.
  */
 import { makeBotanical, type Placement } from "./botanicals";
-import { palette } from "./palette";
 
 interface Props extends Placement {
-  /** Leaf colours; defaults to the single plant ink from the palette. */
-  colors?: { a: string; b?: string; rib?: string };
   class?: string;
 }
 
-const {
-  colors = { a: palette.leaf, rib: palette.leafRib },
-  class: className,
-  ...placement
-} = Astro.props;
+const { class: className, ...placement } = Astro.props;
 const plant = makeBotanical(placement);
-const fill = {
-  a: colors.a,
-  b: colors.b ?? colors.a,
-  rib: colors.rib ?? colors.a,
-};
 const id = `bot-${placement.kind}-${placement.seed ?? 1}-${Math.round(
   (placement.angle ?? 0) * 10,
 )}-${placement.size ?? 600}`;
 const [vx, vy, vw, vh] = plant.viewBox;
+const fill = {
+  a: `url(#${id}-light)`,
+  b: `url(#${id}-light-b)`,
+  rib: "#8fa45a",
+};
 ---
 
 <svg
+  data-paint
   xmlns="http://www.w3.org/2000/svg"
   viewBox={plant.viewBox.join(" ")}
   aria-hidden="true"
@@ -41,9 +38,84 @@ const [vx, vy, vw, vh] = plant.viewBox;
   style={`width: calc(${vw}px * var(--bot-scale, 1)); max-width: none; translate: calc(${vx}px * var(--bot-scale, 1)) calc(${vy}px * var(--bot-scale, 1))`}
 >
   <defs>
-    <clipPath id={`${id}-clip`}>
-      <polygon points={plant.clip} />
-    </clipPath>
+    <!-- Light from the upper right: shadowed blue-green to lit yellow-green. -->
+    <linearGradient
+      id={`${id}-light`}
+      gradientUnits="userSpaceOnUse"
+      x1={vx}
+      y1={vy + vh}
+      x2={vx + vw}
+      y2={vy}
+    >
+      <stop offset="0" stop-color="#11292a" />
+      <stop offset="0.45" stop-color="#1f4639" />
+      <stop offset="0.8" stop-color="#4d7046" />
+      <stop offset="1" stop-color="#8d9e52" />
+    </linearGradient>
+    <linearGradient
+      id={`${id}-light-b`}
+      gradientUnits="userSpaceOnUse"
+      x1={vx}
+      y1={vy + vh}
+      x2={vx + vw}
+      y2={vy}
+    >
+      <stop offset="0" stop-color="#163331" />
+      <stop offset="0.45" stop-color="#27523f" />
+      <stop offset="0.8" stop-color="#5f7f4b" />
+      <stop offset="1" stop-color="#a3ad5c" />
+    </linearGradient>
+    <filter
+      color-interpolation-filters="sRGB"
+      id={`${id}-paint`}
+      x={vx}
+      y={vy}
+      width={vw}
+      height={vh}
+      filterUnits="userSpaceOnUse"
+    >
+      <!-- Wobbly, hand-cut edges. -->
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.03"
+        numOctaves="2"
+        seed={placement.seed ?? 1}
+        result="warp"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="warp"
+        scale="9"
+        xChannelSelector="R"
+        yChannelSelector="G"
+        result="rough"
+      />
+      <!-- Long streaks, like a flat brush dragged across the paint. -->
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.006 0.11"
+        numOctaves="3"
+        seed="7"
+        result="streaks"
+      />
+      <feColorMatrix
+        in="streaks"
+        type="matrix"
+        values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1"
+        result="grey"
+      />
+      <feComposite
+        in="rough"
+        in2="grey"
+        operator="arithmetic"
+        k1="0.7"
+        k2="0.7"
+        k3="0"
+        k4="0"
+        result="textured"
+      />
+      <feComposite in="textured" in2="rough" operator="in" />
+    </filter>
     {plant.slits.length > 0 && (
       <mask
         id={`${id}-mask`}
@@ -65,23 +137,20 @@ const [vx, vy, vw, vh] = plant.viewBox;
       </mask>
     )}
   </defs>
-  <g
-    clip-path={`url(#${id}-clip)`}
-    mask={plant.slits.length > 0 ? `url(#${id}-mask)` : undefined}
-  >
-    {plant.paths.map((p) => (
-      <path d={p.d} fill={fill[p.fill]} />
-    ))}
-  </g>
-  <g shape-rendering="crispEdges">
-    {plant.pixels.map((r) => (
-      <rect
-        x={r.x}
-        y={r.y}
-        width={r.w}
-        height={plant.cell}
-        fill={fill[r.fill]}
-      />
-    ))}
+  <g filter={`url(#${id}-paint)`}>
+    <g mask={plant.slits.length > 0 ? `url(#${id}-mask)` : undefined}>
+      {plant.paths.map((p) => (
+        <path
+          d={p.d}
+          fill={fill[p.fill]}
+          opacity={p.fill === "rib" ? 0.55 : undefined}
+        />
+      ))}
+    </g>
   </g>
 </svg>
+
+<script>
+  import { rasterizePainted } from "./rasterize";
+  rasterizePainted();
+</script>

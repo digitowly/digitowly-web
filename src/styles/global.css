@@ -13,10 +13,9 @@
 
   /* skauz */
   --color-forest: #10241e;
-  /* forest ground, slab and plant ink (mirrors Forest/palette.ts) */
+  /* forest ground and slab (mirrors Forest/palette.ts) */
   --color-ground: #0b1813;
-  --color-slab: #0f211a;
-  --color-leaf: #17402f;
+  --color-slab: #0e1d17;
   --color-canopy: #009b77;
   --color-amber: #ffa800;
   --color-bark: #ba8c52;
@@ -31,7 +30,6 @@
     "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-pixel: "Silkscreen", ui-monospace, monospace;
 
   --text-giant: clamp(4.25rem, 19vw, 14rem);
   --text-giant--line-height: 0.86;
@@ -39,10 +37,6 @@
   --text-huge--line-height: 0.92;
   --text-big: clamp(2.25rem, 5vw, 4.5rem);
   --text-big--line-height: 1;
-  /* Silkscreen sits on an 8-unit grid, so whole multiples of 8px keep its
-     pixels square and sharp. */
-  --text-pixel: 16px;
-  --text-pixel--line-height: 1.5;
 
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -54,7 +48,7 @@
   }
 
   /* film grain over everything, so flat colour fields feel like paper */
-  /* Film grain only on light pages; on the pixel forest it would be
+  /* Film grain only on light pages; the painted forest has its own and it would be
      texture on texture. */
   html:not([data-tone="forest"]) body::after {
     content: "";
@@ -90,49 +84,20 @@
   letter-spacing: -0.02em;
 }
 
-@utility pixel {
-  font-family: var(--font-pixel);
-  font-synthesis: none;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+/* Small spaced-out capitals for section labels. */
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  @media (width >= 40rem) {
+    font-size: 0.8125rem;
+  }
 }
 
 @utility gutter {
   @apply px-5 sm:px-10 lg:px-16 2xl:px-24;
-}
-
-/*
- * Stepped "pixel" corners for content surfaces. --step is the size of one
- * stair; two stairs per corner read as a rounded pixel slab.
- */
-@utility pixel-frame {
-  --step: var(--frame-step, 6px);
-  --s2: calc(var(--step) * 2);
-  clip-path: polygon(
-    var(--s2) 0,
-    calc(100% - var(--s2)) 0,
-    calc(100% - var(--s2)) var(--step),
-    calc(100% - var(--step)) var(--step),
-    calc(100% - var(--step)) var(--s2),
-    100% var(--s2),
-    100% calc(100% - var(--s2)),
-    calc(100% - var(--step)) calc(100% - var(--s2)),
-    calc(100% - var(--step)) calc(100% - var(--step)),
-    calc(100% - var(--s2)) calc(100% - var(--step)),
-    calc(100% - var(--s2)) 100%,
-    var(--s2) 100%,
-    var(--s2) calc(100% - var(--step)),
-    var(--step) calc(100% - var(--step)),
-    var(--step) calc(100% - var(--s2)),
-    0 calc(100% - var(--s2)),
-    0 var(--s2),
-    var(--step) var(--s2),
-    var(--step) var(--step),
-    var(--s2) var(--step)
-  );
-  @media (width >= 40rem) {
-    --step: var(--frame-step-sm, 8px);
-  }
 }
 
 /*
@@ -141,7 +106,7 @@
  */
 @utility deep-slab {
   background-color: var(--color-slab);
-  box-shadow: inset 0 0 0 1px rgb(242 220 160 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(242 220 160 / 0.06);
 }
 
 @utility rise {
@@ -159,14 +124,16 @@
   }
 }
 
-/* square fireflies with a hard pixel halo */
+/* fireflies: small warm lights with a soft glow */
 .firefly {
   position: absolute;
+  border-radius: 9999px;
   background: var(--color-amber);
-  /* A hard one-pixel halo, no soft glow: they're pixels, not bokeh. */
-  box-shadow: 0 0 0 4px rgb(255 168 0 / 0.2);
+  box-shadow:
+    0 0 6px 2px rgb(255 168 0 / 0.45),
+    0 0 18px 6px rgb(255 168 0 / 0.18);
   opacity: 0;
-  animation: firefly 7s steps(42) infinite;
+  animation: firefly 7s ease-in-out infinite;
 }
 
 @keyframes firefly {
@@ -187,60 +154,11 @@
   }
 }
 
-/* the contact owl flaps in two frames and bobs with each wingbeat */
-.mail-owl {
-  animation: owl-bob 0.8s steps(1) infinite;
-}
-.flap-up {
-  animation: flap-up 0.8s steps(1) infinite;
-}
-.flap-down {
-  opacity: 0;
-  animation: flap-down 0.8s steps(1) infinite;
-}
-
-@keyframes owl-bob {
-  0% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4%);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@keyframes flap-up {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes flap-down {
-  0% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .rise,
-  .mail-owl,
-  .flap-up,
-  .flap-down {
+  .rise {
     animation: none;
   }
   .firefly {

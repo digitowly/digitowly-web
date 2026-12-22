@@ -36,18 +36,26 @@ const pairs = Array.from({ length: count }, () => ({
 </div>
 
 <style>
-  /* Two square pupils: the element is one eye, its shadow the other. */
+  /* Two round, softly glowing eyes: the element is one, its shadow the
+     other. */
   .eyes {
     position: absolute;
-    width: 5px;
+    width: 6px;
     height: 5px;
+    border-radius: 50%;
     background: var(--color-amber);
-    box-shadow: 9px 0 0 var(--color-amber);
+    box-shadow:
+      10px 0 0 var(--color-amber),
+      0 0 8px 2px rgb(255 168 0 / 0.35),
+      10px 0 8px 2px rgb(255 168 0 / 0.35);
     opacity: 0;
-    animation: eyes 20s steps(1) infinite;
+    animation: eyes 20s ease-in-out infinite;
   }
   .eyes-wide {
-    box-shadow: 12px 0 0 var(--color-amber);
+    box-shadow:
+      13px 0 0 var(--color-amber),
+      0 0 8px 2px rgb(255 168 0 / 0.35),
+      13px 0 8px 2px rgb(255 168 0 / 0.35);
   }
   @keyframes eyes {
     0%,

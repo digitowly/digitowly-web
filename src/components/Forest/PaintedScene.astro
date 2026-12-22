@@ -1,0 +1,41 @@
+---
+/**
+ * Full-bleed painterly forest (see painted-scene.ts), painted client-side
+ * at device resolution. Falls back to a dusky gradient without JS.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+  aria-hidden="true"
+  class:list={[
+    "painted-scene overflow-clip bg-linear-to-b from-[#17303f] via-[#2f5a62] to-ground",
+    className,
+  ]}
+>
+  <canvas></canvas>
+</div>
+
+<style>
+  canvas {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.4s var(--ease-calm);
+  }
+  canvas[data-ready] {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import { mountPainted } from "./painted-scene";
+
+  document
+    .querySelectorAll<HTMLCanvasElement>(".painted-scene canvas")
+    .forEach(mountPainted);
+</script>

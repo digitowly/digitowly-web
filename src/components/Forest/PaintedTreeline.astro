@@ -1,0 +1,90 @@
+---
+/**
+ * A row of painted pines in `currentColor`, with a paler row behind. The
+ * trees are simple tiered silhouettes; an SVG filter roughens their edges so
+ * they read as brushwork rather than vector shapes.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const VW = 1600;
+const VH = 130;
+
+let s = 4049;
+const rnd = () => {
+  s = (s * 9301 + 49297) % 233280;
+  return s / 233280;
+};
+
+/** One pine as a path: stacked, slightly droopy tiers on a short trunk. */
+function pine(x: number, h: number, w: number) {
+  const tiers = 4 + Math.floor(rnd() * 2);
+  const base = VH + 4;
+  let d = `M${x - w * 0.08} ${base}`;
+  const pts: string[] = [];
+  for (let i = 0; i < tiers; i++) {
+    const t0 = i / tiers;
+    const y = base - h * (0.12 + t0 * 0.88);
+    const half = w * 0.5 * (1 - t0 * 0.85);
+    pts.push(`L${x - half} ${y + h * 0.1}`, `L${x - half * 0.45} ${y}`);
+  }
+  d += pts.join("") + `L${x} ${base - h}`;
+  for (let i = tiers - 1; i >= 0; i--) {
+    const t0 = i / tiers;
+    const y = base - h * (0.12 + t0 * 0.88);
+    const half = w * 0.5 * (1 - t0 * 0.85);
+    d += `L${x + half * 0.45} ${y}L${x + half} ${y + h * 0.1}`;
+  }
+  return d + `L${x + w * 0.08} ${base}Z`;
+}
+
+function row(step: number, hMin: number, hMax: number) {
+  const out: string[] = [];
+  for (let x = -20; x < VW + 40; x += step * (0.6 + rnd() * 0.8)) {
+    const h = hMin + rnd() * (hMax - hMin);
+    out.push(pine(x, h, h * (0.42 + rnd() * 0.12)));
+  }
+  return out.join("");
+}
+
+const back = row(34, 60, 118);
+const front = row(42, 40, 96);
+---
+
+<svg
+  data-paint
+  aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={`0 0 ${VW} ${VH}`}
+  preserveAspectRatio="xMidYMax slice"
+  class:list={["block w-full fill-current", className]}
+>
+  <defs>
+    <filter id="treeline-paint" x="-2%" y="-10%" width="104%" height="120%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.05"
+        numOctaves="2"
+        seed="5"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        scale="5"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  </defs>
+  <g filter="url(#treeline-paint)">
+    <path d={back} opacity="0.45" />
+    <path d={front} />
+  </g>
+</svg>
+
+<script>
+  import { rasterizePainted } from "./rasterize";
+  rasterizePainted();
+</script>
